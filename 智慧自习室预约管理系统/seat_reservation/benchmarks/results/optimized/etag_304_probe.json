@@ -1,0 +1,244 @@
+{
+  "probe": "etag_304",
+  "description": "Conditional GET /api/admin/analytics with If-None-Match after prime; optimized hot cache returns 304",
+  "generated_at": "2026-12-17T15:37:12",
+  "dataset_seed": 20261216,
+  "rounds": [
+    {
+      "concurrency": 15,
+      "window_days": 7,
+      "round": 1,
+      "requests": 90,
+      "wall_seconds": 0.5767,
+      "qps": 156.063,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 36.902,
+        "p50_ms": 73.261,
+        "p95_ms": 115.786,
+        "p99_ms": 127.284,
+        "max_ms": 127.284,
+        "mean_ms": 78.987,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"89f59688b5ecba4d6b2849b161c39af5bba8b9d5c5b70f54d1ae0a7e72039fd1\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 7,
+      "round": 2,
+      "requests": 90,
+      "wall_seconds": 0.6678,
+      "qps": 134.77,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 32.114,
+        "p50_ms": 94.523,
+        "p95_ms": 136.304,
+        "p99_ms": 139.463,
+        "max_ms": 139.463,
+        "mean_ms": 94.746,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"27b97167b4d69e465e9c4e73f0ce8287f4a2b0c76ca091c82d1308a022ada782\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 7,
+      "round": 3,
+      "requests": 90,
+      "wall_seconds": 0.615,
+      "qps": 146.333,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 31.245,
+        "p50_ms": 77.374,
+        "p95_ms": 148.126,
+        "p99_ms": 151.429,
+        "max_ms": 151.429,
+        "mean_ms": 84.104,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"a120fa774881ed6f6042a73f2281d9c8c218b154755e3a8171d4cf50bba96d93\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 30,
+      "round": 1,
+      "requests": 90,
+      "wall_seconds": 0.6804,
+      "qps": 132.274,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 45.746,
+        "p50_ms": 98.213,
+        "p95_ms": 141.262,
+        "p99_ms": 152.637,
+        "max_ms": 152.637,
+        "mean_ms": 97.91,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"8abba3134f31ff5434a2c5f798dd7d946402828e4a37c73f87a64c716c312584\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 30,
+      "round": 2,
+      "requests": 90,
+      "wall_seconds": 0.6307,
+      "qps": 142.702,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 46.979,
+        "p50_ms": 81.315,
+        "p95_ms": 147.36,
+        "p99_ms": 157.805,
+        "max_ms": 157.805,
+        "mean_ms": 87.411,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"8918a405b60e2c635db41738b3f4b52b8f56618b541fef962d1059e50589d7ed\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 30,
+      "round": 3,
+      "requests": 90,
+      "wall_seconds": 0.6292,
+      "qps": 143.034,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 25.194,
+        "p50_ms": 90.793,
+        "p95_ms": 131.281,
+        "p99_ms": 136.402,
+        "max_ms": 136.402,
+        "mean_ms": 91.182,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"0261a2c9d3f520b52e2aeb39828a8bab2082ec6442200879ce3640f298222f5b\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 90,
+      "round": 1,
+      "requests": 90,
+      "wall_seconds": 0.7557,
+      "qps": 119.098,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 37.596,
+        "p50_ms": 103.586,
+        "p95_ms": 158.248,
+        "p99_ms": 195.591,
+        "max_ms": 195.591,
+        "mean_ms": 105.41,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"656a32faa8c46dbd55835768ee8652c19147505014bf1c2bac6bcdde4e872452\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 90,
+      "round": 2,
+      "requests": 90,
+      "wall_seconds": 0.7452,
+      "qps": 120.772,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 65.833,
+        "p50_ms": 109.56,
+        "p95_ms": 155.082,
+        "p99_ms": 160.139,
+        "max_ms": 160.139,
+        "mean_ms": 109.067,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"1cd848d389615f82dbd2ddded618854871dd6d30f19971908f95a4719a994ae2\""
+    },
+    {
+      "concurrency": 15,
+      "window_days": 90,
+      "round": 3,
+      "requests": 90,
+      "wall_seconds": 0.764,
+      "qps": 117.799,
+      "status_distribution": {
+        "304": 90
+      },
+      "latency": {
+        "count": 90,
+        "min_ms": 44.435,
+        "p50_ms": 108.898,
+        "p95_ms": 158.637,
+        "p99_ms": 184.24,
+        "max_ms": 184.24,
+        "mean_ms": 110.839,
+        "percentile_method": "nearest-rank"
+      },
+      "etag": "\"10a9904203c97998f38605fa84e5c5fff03099b8da40a26c8fb33c3aa0ea7d1f\""
+    }
+  ],
+  "medians": [
+    {
+      "window_days": 7,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 146.333,
+      "p50_ms_median": 77.374,
+      "p95_ms_median": 136.304,
+      "p99_ms_median": 139.463,
+      "max_ms_median": 139.463,
+      "status_304_median": 90.0
+    },
+    {
+      "window_days": 30,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 142.702,
+      "p50_ms_median": 90.793,
+      "p95_ms_median": 141.262,
+      "p99_ms_median": 152.637,
+      "max_ms_median": 152.637,
+      "status_304_median": 90.0
+    },
+    {
+      "window_days": 90,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 119.098,
+      "p50_ms_median": 108.898,
+      "p95_ms_median": 158.248,
+      "p99_ms_median": 184.24,
+      "max_ms_median": 184.24,
+      "status_304_median": 90.0
+    }
+  ]
+}

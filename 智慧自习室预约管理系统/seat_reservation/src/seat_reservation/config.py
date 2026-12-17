@@ -130,6 +130,7 @@ class Settings:
     trust_proxy: bool = False
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = 60
+    analytics_cache_ttl_seconds: int = 30
     acs_token: str = ""
     demo_mode: bool = False
     max_page_size: int = 100
@@ -165,6 +166,9 @@ class Settings:
             scheduler_enabled=_env_bool("SEAT_SCHEDULER_ENABLED", True),
             scheduler_interval_seconds=_env_int(
                 "SEAT_SCHEDULER_INTERVAL_SECONDS", 60, minimum=10, maximum=3600
+            ),
+            analytics_cache_ttl_seconds=_env_int(
+                "SEAT_ANALYTICS_CACHE_TTL_SECONDS", 30, minimum=0, maximum=3600
             ),
             acs_token=_env_str("SEAT_ACS_TOKEN", ""),
             public_base_url=_env_str("SEAT_PUBLIC_BASE_URL", "").strip().rstrip("/"),

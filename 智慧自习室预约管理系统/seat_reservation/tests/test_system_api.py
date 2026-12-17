@@ -77,7 +77,7 @@ def test_system_status_requires_sysadmin(client) -> None:  # noqa: ANN001 - pyte
     assert client.get("/api/admin/system", headers=teacher).status_code == 403
 
 
-def test_system_status_on_empty_database_returns_schema_v4(tmp_path: Path) -> None:
+def test_system_status_on_empty_database_returns_latest_schema(tmp_path: Path) -> None:
     ctx = _fresh_ctx(tmp_path)
     password = _bootstrap(ctx)
     with _client(ctx) as client:
@@ -87,7 +87,7 @@ def test_system_status_on_empty_database_returns_schema_v4(tmp_path: Path) -> No
     data = response.json()["data"]
     assert data["status"] == "ok"
     assert data["version"]
-    assert data["db"]["schema_version"] == 5
+    assert data["db"]["schema_version"] == 6
     assert data["db"]["size_bytes"] > 0
     assert data["db"]["users"] == 1
     assert data["demo_data"] is False
@@ -103,7 +103,7 @@ def test_system_status_reports_demo_data_after_seed(tmp_path: Path) -> None:
         data = client.get("/api/admin/system", headers=headers).json()["data"]
     assert data["demo_data"] is True
     assert data["db"]["users"] == 9
-    assert data["db"]["schema_version"] == 5
+    assert data["db"]["schema_version"] == 6
 
 
 def test_public_health_still_hides_internal_fields(client) -> None:  # noqa: ANN001

@@ -1,0 +1,81 @@
+﻿query_id,source,has_scan,step,detail
+analytics_kpi_main,storage/analytics_queries.py:build_range_summary (main KPI),True,0,SCAN r
+analytics_kpi_main,storage/analytics_queries.py:build_range_summary (main KPI),True,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_daily_summary,storage/analytics_queries.py:_daily_summary,True,0,SCAN r USING INDEX ix_reservations_seat_date
+analytics_daily_summary,storage/analytics_queries.py:_daily_summary,True,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_daily_summary,storage/analytics_queries.py:_daily_summary,True,2,USE TEMP B-TREE FOR GROUP BY
+analytics_peak_hours,storage/analytics_queries.py:_peak_hours,True,0,SCAN r
+analytics_peak_hours,storage/analytics_queries.py:_peak_hours,True,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_peak_hours,storage/analytics_queries.py:_peak_hours,True,2,USE TEMP B-TREE FOR GROUP BY
+analytics_room_seat_count,storage/analytics_queries.py:_room_ranking (seat count per room),False,0,SEARCH seats USING COVERING INDEX ix_seats_room (room_id=?)
+analytics_room_stats,storage/analytics_queries.py:_room_ranking (per-room stats),False,0,SEARCH s USING INDEX ix_seats_room (room_id=?)
+analytics_room_stats,storage/analytics_queries.py:_room_ranking (per-room stats),False,1,SEARCH r USING INDEX ix_reservations_seat_date (seat_id=? AND date>? AND date<?)
+analytics_violation_trend,storage/analytics_queries.py:_violation_trend,True,0,SCAN v
+analytics_violation_trend,storage/analytics_queries.py:_violation_trend,True,1,SEARCH r USING INDEX sqlite_autoindex_reservations_1 (id=?)
+analytics_violation_trend,storage/analytics_queries.py:_violation_trend,True,2,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_violation_trend,storage/analytics_queries.py:_violation_trend,True,3,USE TEMP B-TREE FOR GROUP BY
+analytics_rating_distribution,storage/analytics_queries.py:_rating_distribution,True,0,SCAN rv
+analytics_rating_distribution,storage/analytics_queries.py:_rating_distribution,True,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_rating_distribution,storage/analytics_queries.py:_rating_distribution,True,2,USE TEMP B-TREE FOR GROUP BY
+analytics_waitlist_funnel,storage/analytics_queries.py:_waitlist_funnel,True,0,SCAN w USING COVERING INDEX ix_waitlist_slot
+analytics_waitlist_funnel,storage/analytics_queries.py:_waitlist_funnel,True,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+analytics_waitlist_funnel,storage/analytics_queries.py:_waitlist_funnel,True,2,USE TEMP B-TREE FOR GROUP BY
+analytics_complaint_sla_status,storage/analytics_queries.py:_complaint_sla (status aggregation),True,0,SCAN c USING INDEX ix_complaints_status
+analytics_complaint_sla_status,storage/analytics_queries.py:_complaint_sla (status aggregation),True,1,SEARCH cs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN
+analytics_complaint_sla_status,storage/analytics_queries.py:_complaint_sla (status aggregation),True,2,SEARCH cr USING INDEX sqlite_autoindex_reservations_1 (id=?) LEFT-JOIN
+analytics_complaint_sla_status,storage/analytics_queries.py:_complaint_sla (status aggregation),True,3,SEARCH rs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN
+analytics_complaint_sla_avg,storage/analytics_queries.py:_complaint_sla (avg hours/rating),True,0,SCAN c
+analytics_complaint_sla_avg,storage/analytics_queries.py:_complaint_sla (avg hours/rating),True,1,SEARCH cs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN
+analytics_complaint_sla_avg,storage/analytics_queries.py:_complaint_sla (avg hours/rating),True,2,SEARCH cr USING INDEX sqlite_autoindex_reservations_1 (id=?) LEFT-JOIN
+analytics_complaint_sla_avg,storage/analytics_queries.py:_complaint_sla (avg hours/rating),True,3,SEARCH rs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN
+sweep_list_active_reservations,domain/engine.py:run_timeout_sweep -> repository.list_active_reservations,False,0,SEARCH r USING INDEX ix_reservations_status (status=?)
+sweep_list_active_reservations,domain/engine.py:run_timeout_sweep -> repository.list_active_reservations,False,1,SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)
+sweep_list_active_reservations,domain/engine.py:run_timeout_sweep -> repository.list_active_reservations,False,2,USE TEMP B-TREE FOR ORDER BY
+sweep_list_due_pending,domain/engine.py:run_timeout_sweep -> repository.list_due_pending,False,0,SEARCH reservations USING INDEX ix_reservations_status (status=?)
+sweep_list_due_pending,domain/engine.py:run_timeout_sweep -> repository.list_due_pending,False,1,USE TEMP B-TREE FOR ORDER BY
+sweep_list_due_away,domain/engine.py:run_timeout_sweep -> repository.list_due_away,False,0,SEARCH reservations USING INDEX ix_reservations_status (status=?)
+sweep_list_due_away,domain/engine.py:run_timeout_sweep -> repository.list_due_away,False,1,USE TEMP B-TREE FOR ORDER BY
+sweep_list_due_in_use,domain/engine.py:run_timeout_sweep -> repository.list_due_in_use,False,0,SEARCH reservations USING INDEX ix_reservations_status (status=?)
+sweep_list_due_in_use,domain/engine.py:run_timeout_sweep -> repository.list_due_in_use,False,1,USE TEMP B-TREE FOR ORDER BY
+sweep_list_due_reminders,domain/engine.py:run_timeout_sweep -> repository.list_due_reminders,False,0,SEARCH reservations USING INDEX ix_reservations_status (status=?)
+sweep_list_due_reminders,domain/engine.py:run_timeout_sweep -> repository.list_due_reminders,False,1,USE TEMP B-TREE FOR ORDER BY
+sweep_due_waitlist,domain/engine.py:run_timeout_sweep -> repository.due_waitlist,True,0,SCAN waitlist
+sweep_expire_seat_blocks,domain/engine.py:run_timeout_sweep -> repository.expire_seat_blocks,True,0,SCAN seat_blocks
+sweep_expire_seat_blocks,domain/engine.py:run_timeout_sweep -> repository.expire_seat_blocks,True,1,USE TEMP B-TREE FOR ORDER BY
+export_complaints,storage/export_queries.py:complaint_rows,True,0,SCAN c
+export_complaints,storage/export_queries.py:complaint_rows,True,1,SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)
+export_complaints,storage/export_queries.py:complaint_rows,True,2,USE TEMP B-TREE FOR ORDER BY
+export_blacklist,storage/export_queries.py:blacklist_rows,True,0,SCAN b
+export_blacklist,storage/export_queries.py:blacklist_rows,True,1,SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)
+export_blacklist,storage/export_queries.py:blacklist_rows,True,2,USE TEMP B-TREE FOR ORDER BY
+export_credit_logs,storage/export_queries.py:credit_log_rows,True,0,SCAN cl USING INDEX ix_credit_user_time
+export_credit_logs,storage/export_queries.py:credit_log_rows,True,1,SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)
+export_credit_logs,storage/export_queries.py:credit_log_rows,True,2,USE TEMP B-TREE FOR ORDER BY
+export_waitlist,storage/export_queries.py:waitlist_rows,True,0,SCAN w
+export_waitlist,storage/export_queries.py:waitlist_rows,True,1,SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)
+export_waitlist,storage/export_queries.py:waitlist_rows,True,2,SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)
+export_waitlist,storage/export_queries.py:waitlist_rows,True,3,SEARCH r USING INDEX sqlite_autoindex_rooms_1 (id=?)
+export_waitlist,storage/export_queries.py:waitlist_rows,True,4,USE TEMP B-TREE FOR ORDER BY
+export_reservations_count,storage/repository.py:list_reservations (export count),True,0,SCAN r
+export_reservations_count,storage/repository.py:list_reservations (export count),True,1,SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)
+export_reservations_count,storage/repository.py:list_reservations (export count),True,2,SEARCH rm USING COVERING INDEX sqlite_autoindex_rooms_1 (id=?)
+export_reservations_count,storage/repository.py:list_reservations (export count),True,3,SEARCH u USING COVERING INDEX sqlite_autoindex_users_1 (id=?)
+export_reservations_count,storage/repository.py:list_reservations (export count),True,4,SEARCH rv USING COVERING INDEX sqlite_autoindex_reviews_2 (reservation_id=?) LEFT-JOIN
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,0,SCAN r USING INDEX ix_reservations_start
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,1,SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,2,SEARCH rm USING INDEX sqlite_autoindex_rooms_1 (id=?)
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,3,SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,4,SEARCH rv USING INDEX sqlite_autoindex_reviews_2 (reservation_id=?) LEFT-JOIN
+export_reservations_select,storage/repository.py:list_reservations (export rows + limit/offset),True,5,USE TEMP B-TREE FOR LAST TERM OF ORDER BY
+hotspot_find_seat_conflict,storage/repository.py:find_seat_conflict (create reservation),False,0,SEARCH reservation_slots USING INDEX sqlite_autoindex_reservation_slots_1 (seat_id=? AND date=? AND slot>? AND slot<?)
+hotspot_find_user_conflict,storage/repository.py:find_user_conflict (create reservation),False,0,SEARCH reservation_slots USING INDEX ux_slots_user (user_id=? AND date=? AND slot>? AND slot<?)
+hotspot_daily_usage,storage/repository.py:daily_usage (create reservation quota check),False,0,SEARCH reservations USING INDEX ix_reservations_user_date (user_id=? AND date=?)
+hotspot_seat_views_occupied,storage/repository.py:seat_views (GET /api/seats occupancy lookup),True,0,SCAN sl
+hotspot_seat_views_occupied,storage/repository.py:seat_views (GET /api/seats occupancy lookup),True,1,SEARCH r USING INDEX sqlite_autoindex_reservations_1 (id=?)
+hotspot_seat_views_blocks,storage/repository.py:seat_views (active seat blocks lookup),True,0,SCAN seat_blocks
+hotspot_session_auth_select,service/auth.py:authenticate (session lookup),False,0,SEARCH sessions USING INDEX sqlite_autoindex_sessions_1 (token_hash=?)
+hotspot_export_violations_select,storage/repository.py:list_violations (violations export),True,0,SCAN v USING INDEX ix_violations_user
+hotspot_export_violations_select,storage/repository.py:list_violations (violations export),True,1,SEARCH u USING COVERING INDEX sqlite_autoindex_users_1 (id=?)
+hotspot_export_violations_select,storage/repository.py:list_violations (violations export),True,2,USE TEMP B-TREE FOR ORDER BY
+hotspot_export_audit_select,storage/repository.py:list_audit (audit export),False,0,SEARCH audit_logs USING INDEX ix_audit_time (created_at>? AND created_at<?)
+hotspot_export_audit_select,storage/repository.py:list_audit (audit export),False,1,USE TEMP B-TREE FOR LAST TERM OF ORDER BY

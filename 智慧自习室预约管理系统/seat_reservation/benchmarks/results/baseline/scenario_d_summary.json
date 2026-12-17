@@ -1,0 +1,82 @@
+{
+  "medians": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 22.947,
+      "p50_ms_median": 200.413,
+      "p95_ms_median": 218.526,
+      "p99_ms_median": 222.794,
+      "max_ms_median": 222.794,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 9.52,
+      "p50_ms_median": 508.251,
+      "p95_ms_median": 549.197,
+      "p99_ms_median": 550.366,
+      "max_ms_median": 550.366,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 3.701,
+      "p50_ms_median": 1348.081,
+      "p95_ms_median": 1480.465,
+      "p99_ms_median": 1488.655,
+      "max_ms_median": 1488.655,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 26.226,
+      "p50_ms_median": 517.593,
+      "p95_ms_median": 644.356,
+      "p99_ms_median": 661.657,
+      "max_ms_median": 661.657,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 9.991,
+      "p50_ms_median": 1457.844,
+      "p95_ms_median": 1624.557,
+      "p99_ms_median": 1668.064,
+      "max_ms_median": 1668.064,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 3.6,
+      "p50_ms_median": 4149.543,
+      "p95_ms_median": 4504.877,
+      "p99_ms_median": 4542.45,
+      "max_ms_median": 4542.45,
+      "http_5xx_median": 0.0
+    }
+  ]
+}

@@ -1,0 +1,947 @@
+{
+  "generated_at": "2026-12-17T14:32:48",
+  "db": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_4mgn4lfd\\benchmark_base.db",
+  "date_window_analytics": {
+    "date_from": "2026-09-19",
+    "date_to": "2026-12-17"
+  },
+  "export_window": {
+    "date_from": "2026-10-26",
+    "date_to": "2026-11-20"
+  },
+  "total_queries": 31,
+  "scan_queries": 19,
+  "results": [
+    {
+      "id": "analytics_kpi_main",
+      "source": "storage/analytics_queries.py:build_range_summary (main KPI)",
+      "sql": "SELECT COUNT(*) AS reservations, COALESCE(SUM(CASE WHEN r.status='pending' THEN 1 ELSE 0 END), 0) AS pending, COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed, COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled, COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released, COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show, COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins, AVG(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) * 30.0 END) AS avg_minutes FROM reservations r JOIN seats s ON s.id = r.seat_id WHERE r.date BETWEEN ? AND ?",
+      "params": [
+        "2026-09-19",
+        "2026-12-17"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN r"
+        },
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN r"
+      ]
+    },
+    {
+      "id": "analytics_daily_summary",
+      "source": "storage/analytics_queries.py:_daily_summary",
+      "sql": "SELECT r.date AS day, COUNT(*) AS reservations, COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed, COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show, COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled, COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released, COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins FROM reservations r JOIN seats s ON s.id = r.seat_id WHERE r.date BETWEEN ? AND ? GROUP BY r.date ORDER BY r.date",
+      "params": [
+        "2026-09-19",
+        "2026-12-17"
+      ],
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 211,
+          "detail": "SCAN r USING INDEX ix_reservations_seat_date"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 19,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN r USING INDEX ix_reservations_seat_date"
+      ]
+    },
+    {
+      "id": "analytics_peak_hours",
+      "source": "storage/analytics_queries.py:_peak_hours",
+      "sql": "SELECT r.start_slot AS slot, COUNT(*) AS count, AVG((r.end_slot - r.start_slot) * 30.0) AS avg_minutes FROM reservations r JOIN seats s ON s.id = r.seat_id WHERE r.date BETWEEN ? AND ? GROUP BY r.start_slot ORDER BY r.start_slot",
+      "params": [
+        "2026-09-19",
+        "2026-12-17"
+      ],
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN r"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 17,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN r"
+      ]
+    },
+    {
+      "id": "analytics_room_seat_count",
+      "source": "storage/analytics_queries.py:_room_ranking (seat count per room)",
+      "sql": "SELECT COUNT(*) AS c FROM seats WHERE room_id = ?",
+      "params": [
+        "R01"
+      ],
+      "plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 53,
+          "detail": "SEARCH seats USING COVERING INDEX ix_seats_room (room_id=?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "analytics_room_stats",
+      "source": "storage/analytics_queries.py:_room_ranking (per-room stats)",
+      "sql": "SELECT COUNT(*) AS reservations, COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed, COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show, COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled, COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released, COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins, COALESCE(SUM(CASE WHEN r.status != 'cancelled' THEN r.end_slot - r.start_slot ELSE 0 END), 0) AS booked_slots, AVG(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) * 30.0 END) AS avg_minutes FROM reservations r JOIN seats s ON s.id = r.seat_id WHERE r.date BETWEEN ? AND ? AND s.room_id = ?",
+      "params": [
+        "2026-09-19",
+        "2026-12-17",
+        "R01"
+      ],
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH s USING INDEX ix_seats_room (room_id=?)"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 49,
+          "detail": "SEARCH r USING INDEX ix_reservations_seat_date (seat_id=? AND date>? AND date<?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "analytics_violation_trend",
+      "source": "storage/analytics_queries.py:_violation_trend",
+      "sql": "SELECT substr(v.occurred_at, 1, 10) AS day, v.type AS type, COUNT(*) AS count FROM violations v JOIN reservations r ON r.id = v.reservation_id JOIN seats s ON s.id = r.seat_id WHERE v.occurred_at >= ? AND v.occurred_at <= ? GROUP BY day, v.type ORDER BY day, v.type",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 10,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN v"
+        },
+        {
+          "id": 16,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_reservations_1 (id=?)"
+        },
+        {
+          "id": 21,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 25,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN v"
+      ]
+    },
+    {
+      "id": "analytics_rating_distribution",
+      "source": "storage/analytics_queries.py:_rating_distribution",
+      "sql": "SELECT rv.rating AS rating, COUNT(*) AS count FROM reviews rv JOIN seats s ON s.id = rv.seat_id WHERE rv.created_at >= ? AND rv.created_at <= ? GROUP BY rv.rating ORDER BY rv.rating",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN rv"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 18,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN rv"
+      ]
+    },
+    {
+      "id": "analytics_waitlist_funnel",
+      "source": "storage/analytics_queries.py:_waitlist_funnel",
+      "sql": "SELECT w.status AS status, COUNT(*) AS count FROM waitlist w JOIN seats s ON s.id = w.seat_id WHERE w.date >= ? AND w.date <= ? GROUP BY w.status",
+      "params": [
+        "2026-09-19",
+        "2026-12-17"
+      ],
+      "plan": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 213,
+          "detail": "SCAN w USING COVERING INDEX ix_waitlist_slot"
+        },
+        {
+          "id": 13,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 17,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR GROUP BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN w USING COVERING INDEX ix_waitlist_slot"
+      ]
+    },
+    {
+      "id": "analytics_complaint_sla_status",
+      "source": "storage/analytics_queries.py:_complaint_sla (status aggregation)",
+      "sql": "SELECT c.status AS status, COUNT(*) AS count FROM complaints c LEFT JOIN seats cs ON cs.id = c.seat_id LEFT JOIN reservations cr ON cr.id = c.reservation_id LEFT JOIN seats rs ON rs.id = cr.seat_id WHERE c.created_at >= ? AND c.created_at <= ? GROUP BY c.status",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 11,
+          "parent": 0,
+          "notused": 223,
+          "detail": "SCAN c USING INDEX ix_complaints_status"
+        },
+        {
+          "id": 18,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH cs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN"
+        },
+        {
+          "id": 25,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH cr USING INDEX sqlite_autoindex_reservations_1 (id=?) LEFT-JOIN"
+        },
+        {
+          "id": 33,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH rs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN c USING INDEX ix_complaints_status"
+      ]
+    },
+    {
+      "id": "analytics_complaint_sla_avg",
+      "source": "storage/analytics_queries.py:_complaint_sla (avg hours/rating)",
+      "sql": "SELECT AVG((julianday(c.resolved_at) - julianday(c.created_at)) * 24.0) AS avg_hours, AVG(c.rating) AS avg_rating FROM complaints c LEFT JOIN seats cs ON cs.id = c.seat_id LEFT JOIN reservations cr ON cr.id = c.reservation_id LEFT JOIN seats rs ON rs.id = cr.seat_id WHERE c.created_at >= ? AND c.created_at <= ? AND c.resolved_at IS NOT NULL",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN c"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH cs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN"
+        },
+        {
+          "id": 22,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH cr USING INDEX sqlite_autoindex_reservations_1 (id=?) LEFT-JOIN"
+        },
+        {
+          "id": 30,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH rs USING COVERING INDEX sqlite_autoindex_seats_1 (id=?) LEFT-JOIN"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN c"
+      ]
+    },
+    {
+      "id": "sweep_list_active_reservations",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.list_active_reservations",
+      "sql": "SELECT r.* FROM reservations r JOIN seats s ON s.id = r.seat_id WHERE r.status IN (?, ?, ?) ORDER BY r.start_at, r.id",
+      "params": [
+        "away",
+        "in_use",
+        "pending"
+      ],
+      "plan": [
+        {
+          "id": 5,
+          "parent": 0,
+          "notused": 77,
+          "detail": "SEARCH r USING INDEX ix_reservations_status (status=?)"
+        },
+        {
+          "id": 27,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH s USING COVERING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 58,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "sweep_list_due_pending",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.list_due_pending",
+      "sql": "SELECT * FROM reservations WHERE status='pending' AND checkin_deadline < ? ORDER BY start_at",
+      "params": [
+        "2026-12-17 12:00:00"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH reservations USING INDEX ix_reservations_status (status=?)"
+        },
+        {
+          "id": 37,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "sweep_list_due_away",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.list_due_away",
+      "sql": "SELECT * FROM reservations WHERE status='away' AND away_deadline < ? ORDER BY start_at",
+      "params": [
+        "2026-12-17 12:00:00"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH reservations USING INDEX ix_reservations_status (status=?)"
+        },
+        {
+          "id": 37,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "sweep_list_due_in_use",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.list_due_in_use",
+      "sql": "SELECT * FROM reservations WHERE status IN ('in_use','away') AND end_at < ? ORDER BY start_at",
+      "params": [
+        "2026-12-17 12:00:00"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 71,
+          "detail": "SEARCH reservations USING INDEX ix_reservations_status (status=?)"
+        },
+        {
+          "id": 52,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "sweep_list_due_reminders",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.list_due_reminders",
+      "sql": "SELECT * FROM reservations WHERE status='pending' AND start_at > ? AND start_at <= ? ORDER BY start_at",
+      "params": [
+        "2026-12-17 12:00:00",
+        "2026-12-17 12:15:00"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH reservations USING INDEX ix_reservations_status (status=?)"
+        },
+        {
+          "id": 39,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "sweep_due_waitlist",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.due_waitlist",
+      "sql": "SELECT * FROM waitlist WHERE status='notified' AND confirm_deadline < ?",
+      "params": [
+        "2026-12-17 12:00:00"
+      ],
+      "plan": [
+        {
+          "id": 2,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN waitlist"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN waitlist"
+      ]
+    },
+    {
+      "id": "sweep_expire_seat_blocks",
+      "source": "domain/engine.py:run_timeout_sweep -> repository.expire_seat_blocks",
+      "sql": "SELECT * FROM seat_blocks WHERE released_at IS NULL AND end_at <= ? ORDER BY end_at, id",
+      "params": [
+        "2026-12-17 12:00:00"
+      ],
+      "plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN seat_blocks"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN seat_blocks"
+      ]
+    },
+    {
+      "id": "export_complaints",
+      "source": "storage/export_queries.py:complaint_rows",
+      "sql": "SELECT c.*, u.name AS user_name FROM complaints c JOIN users u ON u.id = c.user_id WHERE c.created_at >= ? AND c.created_at <= ? ORDER BY c.created_at DESC, c.id DESC LIMIT 10001",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN c"
+        },
+        {
+          "id": 12,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 39,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN c"
+      ]
+    },
+    {
+      "id": "export_blacklist",
+      "source": "storage/export_queries.py:blacklist_rows",
+      "sql": "SELECT b.*, u.name AS user_name FROM blacklist b JOIN users u ON u.id = b.user_id WHERE b.created_at >= ? AND b.created_at <= ? ORDER BY b.created_at DESC, b.id DESC LIMIT 10001",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 6,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN b"
+        },
+        {
+          "id": 12,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 36,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN b"
+      ]
+    },
+    {
+      "id": "export_credit_logs",
+      "source": "storage/export_queries.py:credit_log_rows",
+      "sql": "SELECT cl.*, u.name AS user_name FROM credit_logs cl JOIN users u ON u.id = cl.user_id WHERE cl.created_at >= ? AND cl.created_at <= ? ORDER BY cl.created_at DESC, cl.id DESC LIMIT 10001",
+      "params": [
+        "2026-09-19 00:00:00",
+        "2026-12-17 23:59:59"
+      ],
+      "plan": [
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 213,
+          "detail": "SCAN cl USING INDEX ix_credit_user_time"
+        },
+        {
+          "id": 14,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 36,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN cl USING INDEX ix_credit_user_time"
+      ]
+    },
+    {
+      "id": "export_waitlist",
+      "source": "storage/export_queries.py:waitlist_rows",
+      "sql": "SELECT w.*, u.name AS user_name, s.room_id AS room_id, r.name AS room_name FROM waitlist w JOIN users u ON u.id = w.user_id JOIN seats s ON s.id = w.seat_id JOIN rooms r ON r.id = s.room_id WHERE w.date >= ? AND w.date <= ? ORDER BY w.date DESC, w.start_slot, w.seq, w.id LIMIT 10001",
+      "params": [
+        "2026-09-19",
+        "2026-12-17"
+      ],
+      "plan": [
+        {
+          "id": 12,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN w"
+        },
+        {
+          "id": 18,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 23,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 28,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_rooms_1 (id=?)"
+        },
+        {
+          "id": 56,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN w"
+      ]
+    },
+    {
+      "id": "export_reservations_count",
+      "source": "storage/repository.py:list_reservations (export count)",
+      "sql": "SELECT COUNT(*) AS c FROM reservations r JOIN seats s ON s.id = r.seat_id JOIN rooms rm ON rm.id = s.room_id JOIN users u ON u.id = r.user_id LEFT JOIN reviews rv ON rv.reservation_id = r.id WHERE 1=1 AND r.date >= ? AND r.date <= ?",
+      "params": [
+        "2026-10-26",
+        "2026-11-20"
+      ],
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN r"
+        },
+        {
+          "id": 15,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 20,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH rm USING COVERING INDEX sqlite_autoindex_rooms_1 (id=?)"
+        },
+        {
+          "id": 24,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH u USING COVERING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 28,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH rv USING COVERING INDEX sqlite_autoindex_reviews_2 (reservation_id=?) LEFT-JOIN"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN r"
+      ]
+    },
+    {
+      "id": "export_reservations_select",
+      "source": "storage/repository.py:list_reservations (export rows + limit/offset)",
+      "sql": "SELECT r.*, s.room_id AS room_id, rm.name AS room_name, u.name AS user_name, (rv.id IS NOT NULL) AS has_review FROM reservations r JOIN seats s ON s.id = r.seat_id JOIN rooms rm ON rm.id = s.room_id JOIN users u ON u.id = r.user_id LEFT JOIN reviews rv ON rv.reservation_id = r.id WHERE 1=1 AND r.date >= ? AND r.date <= ? ORDER BY r.start_at DESC, r.id DESC LIMIT ? OFFSET ?",
+      "params": [
+        "2026-10-26",
+        "2026-11-20",
+        10001,
+        0
+      ],
+      "plan": [
+        {
+          "id": 19,
+          "parent": 0,
+          "notused": 222,
+          "detail": "SCAN r USING INDEX ix_reservations_start"
+        },
+        {
+          "id": 26,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH s USING INDEX sqlite_autoindex_seats_1 (id=?)"
+        },
+        {
+          "id": 31,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH rm USING INDEX sqlite_autoindex_rooms_1 (id=?)"
+        },
+        {
+          "id": 36,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH u USING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 41,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH rv USING INDEX sqlite_autoindex_reviews_2 (reservation_id=?) LEFT-JOIN"
+        },
+        {
+          "id": 99,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN r USING INDEX ix_reservations_start"
+      ]
+    },
+    {
+      "id": "hotspot_find_seat_conflict",
+      "source": "storage/repository.py:find_seat_conflict (create reservation)",
+      "sql": "SELECT reservation_id FROM reservation_slots WHERE seat_id = ? AND date = ? AND slot >= ? AND slot < ? LIMIT 1",
+      "params": [
+        "R01-S001",
+        "2026-12-20",
+        20,
+        22
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 49,
+          "detail": "SEARCH reservation_slots USING INDEX sqlite_autoindex_reservation_slots_1 (seat_id=? AND date=? AND slot>? AND slot<?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "hotspot_find_user_conflict",
+      "source": "storage/repository.py:find_user_conflict (create reservation)",
+      "sql": "SELECT reservation_id FROM reservation_slots WHERE user_id = ? AND date = ? AND slot >= ? AND slot < ? LIMIT 1",
+      "params": [
+        "BS00001",
+        "2026-12-20",
+        20,
+        22
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 49,
+          "detail": "SEARCH reservation_slots USING INDEX ux_slots_user (user_id=? AND date=? AND slot>? AND slot<?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "hotspot_daily_usage",
+      "source": "storage/repository.py:daily_usage (create reservation quota check)",
+      "sql": "SELECT COUNT(*) AS c, COALESCE(SUM((end_slot - start_slot) * 30), 0) AS minutes FROM reservations WHERE user_id = ? AND date = ? AND status IN (?, ?, ?, ?)",
+      "params": [
+        "BS00001",
+        "2026-12-20",
+        "away",
+        "completed",
+        "in_use",
+        "pending"
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 61,
+          "detail": "SEARCH reservations USING INDEX ix_reservations_user_date (user_id=? AND date=?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "hotspot_seat_views_occupied",
+      "source": "storage/repository.py:seat_views (GET /api/seats occupancy lookup)",
+      "sql": "SELECT sl.seat_id, r.status, r.id AS reservation_id FROM reservation_slots sl JOIN reservations r ON r.id = sl.reservation_id WHERE sl.date = ? AND sl.slot >= ? AND sl.slot < ?",
+      "params": [
+        "2026-12-17",
+        14,
+        46
+      ],
+      "plan": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN sl"
+        },
+        {
+          "id": 12,
+          "parent": 0,
+          "notused": 46,
+          "detail": "SEARCH r USING INDEX sqlite_autoindex_reservations_1 (id=?)"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN sl"
+      ]
+    },
+    {
+      "id": "hotspot_seat_views_blocks",
+      "source": "storage/repository.py:seat_views (active seat blocks lookup)",
+      "sql": "SELECT seat_id FROM seat_blocks WHERE released_at IS NULL AND start_at < ? AND end_at > ?",
+      "params": [
+        "2026-12-17 15:00:00",
+        "2026-12-17 14:00:00"
+      ],
+      "plan": [
+        {
+          "id": 2,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN seat_blocks"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN seat_blocks"
+      ]
+    },
+    {
+      "id": "hotspot_session_auth_select",
+      "source": "service/auth.py:authenticate (session lookup)",
+      "sql": "SELECT * FROM sessions WHERE token_hash = ?",
+      "params": [
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "plan": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 39,
+          "detail": "SEARCH sessions USING INDEX sqlite_autoindex_sessions_1 (token_hash=?)"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    },
+    {
+      "id": "hotspot_export_violations_select",
+      "source": "storage/repository.py:list_violations (violations export)",
+      "sql": "SELECT v.* FROM violations v JOIN users u ON u.id=v.user_id WHERE v.occurred_at >= ? AND v.occurred_at <= ? ORDER BY v.occurred_at DESC, v.id DESC LIMIT ? OFFSET ?",
+      "params": [
+        "2026-11-01 00:00:00",
+        "2026-12-17 23:59:59",
+        10001,
+        0
+      ],
+      "plan": [
+        {
+          "id": 9,
+          "parent": 0,
+          "notused": 212,
+          "detail": "SCAN v USING INDEX ix_violations_user"
+        },
+        {
+          "id": 16,
+          "parent": 0,
+          "notused": 44,
+          "detail": "SEARCH u USING COVERING INDEX sqlite_autoindex_users_1 (id=?)"
+        },
+        {
+          "id": 44,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "has_scan": true,
+      "scan_details": [
+        "SCAN v USING INDEX ix_violations_user"
+      ]
+    },
+    {
+      "id": "hotspot_export_audit_select",
+      "source": "storage/repository.py:list_audit (audit export)",
+      "sql": "SELECT * FROM audit_logs WHERE created_at >= ? AND created_at <= ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+      "params": [
+        "2026-11-01 00:00:00",
+        "2026-12-17 23:59:59",
+        10001,
+        0
+      ],
+      "plan": [
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 163,
+          "detail": "SEARCH audit_logs USING INDEX ix_audit_time (created_at>? AND created_at<?)"
+        },
+        {
+          "id": 44,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        }
+      ],
+      "has_scan": false,
+      "scan_details": []
+    }
+  ]
+}

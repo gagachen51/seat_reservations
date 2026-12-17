@@ -1,0 +1,44 @@
+{
+  "label": "optimized",
+  "generated_at": "2026-12-17T15:37:16",
+  "dataset_seed": 20261216,
+  "export_csv": {
+    "label": "optimized",
+    "status": 200,
+    "latency_ms": 1094.109,
+    "bytes": 1089547,
+    "data_rows": 10000,
+    "export_range": {
+      "date_from": "2026-10-26",
+      "date_to": "2026-11-20",
+      "rows": 10000
+    },
+    "lock_metrics_available": true,
+    "lock_metrics_delta": {
+      "write_transactions": 1,
+      "hold_total_ms": 2.431,
+      "begin_wait_total_ms": 0.014,
+      "write_retries": 0,
+      "busy_errors": 0
+    },
+    "server_url_port": 59845
+  },
+  "run_timeout_sweep": {
+    "label": "optimized",
+    "returncode": 0,
+    "duration_ms": 734.074,
+    "summary": {
+      "no_show": 20,
+      "away_timeout": 0,
+      "late_checkout": 0,
+      "waitlist_expired": 176,
+      "seat_blocks_expired": 0,
+      "resource_unavailable": 0,
+      "reminders": 0
+    },
+    "stdout": "{\"no_show\": 20, \"away_timeout\": 0, \"late_checkout\": 0, \"waitlist_expired\": 176, \"seat_blocks_expired\": 0, \"resource_unavailable\": 0, \"reminders\": 0}\n",
+    "stderr": "",
+    "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\run.py --db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\work_extras\\single\\single_sweep_optimized.db sweep"
+  },
+  "work_dir": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\work_extras\\single"
+}

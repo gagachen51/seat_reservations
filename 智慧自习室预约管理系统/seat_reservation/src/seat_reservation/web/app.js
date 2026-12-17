@@ -2962,7 +2962,7 @@
     }
 
     const db = health?.db || {};
-    const schemaVersion = db?.schema_version ?? health?.schema_version ?? 5;
+    const schemaVersion = db?.schema_version ?? health?.schema_version ?? 6;
     const sizeBytes = Number(db?.size_bytes);
     const sizeText = Number.isFinite(sizeBytes) ? (sizeBytes / 1024).toFixed(1) + ' KB' : '—';
     const uptimeSeconds = Number(health?.uptime_seconds);

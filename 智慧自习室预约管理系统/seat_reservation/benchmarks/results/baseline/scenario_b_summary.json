@@ -1,0 +1,32 @@
+{
+  "medians": [
+    {
+      "scenario": "B_scattered_writes",
+      "concurrency": 20,
+      "rounds": 3,
+      "requests_median": 340.0,
+      "request_tps_median": 57.728,
+      "ops_tps_median": 33.957,
+      "p50_ms_median": 91.774,
+      "p95_ms_median": 926.187,
+      "p99_ms_median": 3009.12,
+      "max_ms_median": 4532.878,
+      "http_5xx_median": 0.0,
+      "success_rate_all_requests_median": 1.0
+    },
+    {
+      "scenario": "B_scattered_writes",
+      "concurrency": 50,
+      "rounds": 3,
+      "requests_median": 141.0,
+      "request_tps_median": 2.496,
+      "ops_tps_median": 1.759,
+      "p50_ms_median": 27571.835,
+      "p95_ms_median": 28223.589,
+      "p99_ms_median": 54999.961,
+      "max_ms_median": 55078.096,
+      "http_5xx_median": 76.0,
+      "success_rate_all_requests_median": 0.460993
+    }
+  ]
+}

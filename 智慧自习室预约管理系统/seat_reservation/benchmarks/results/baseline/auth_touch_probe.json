@@ -1,0 +1,231 @@
+{
+  "probe": "auth_touch",
+  "description": "20 concurrent read-only GET /api/reservations; compare fresh sessions vs sessions idle >120s so authenticate() renews last_seen_at in a write transaction",
+  "generated_at": "2026-12-17T14:33:01",
+  "dataset_seed": 20261216,
+  "path": "/api/reservations?date_from=historical&date_to=today&page=1&page_size=20",
+  "warmup": {
+    "mode": "fresh",
+    "warmup": true,
+    "round": 0,
+    "concurrency": 5,
+    "requests": 5,
+    "wall_seconds": 0.0922,
+    "qps": 54.228,
+    "status_distribution": {
+      "200": 5
+    },
+    "latency": {
+      "count": 5,
+      "min_ms": 21.491,
+      "p50_ms": 25.529,
+      "p95_ms": 31.779,
+      "p99_ms": 31.779,
+      "max_ms": 31.779,
+      "mean_ms": 26.537,
+      "percentile_method": "nearest-rank"
+    },
+    "server_log": {
+      "database_is_locked_log_lines": 0,
+      "session_touch_failed_lines": 0,
+      "storage_unavailable_log_lines": 0
+    },
+    "server_url_port": 57066
+  },
+  "rounds": [
+    {
+      "mode": "fresh",
+      "warmup": false,
+      "round": 1,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.3435,
+      "qps": 58.23,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 100.845,
+        "p50_ms": 146.504,
+        "p95_ms": 187.345,
+        "p99_ms": 188.33,
+        "max_ms": 188.33,
+        "mean_ms": 150.903,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 57111
+    },
+    {
+      "mode": "fresh",
+      "warmup": false,
+      "round": 2,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.2793,
+      "qps": 71.611,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 56.145,
+        "p50_ms": 115.876,
+        "p95_ms": 138.171,
+        "p99_ms": 141.012,
+        "max_ms": 141.012,
+        "mean_ms": 111.405,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 57214
+    },
+    {
+      "mode": "fresh",
+      "warmup": false,
+      "round": 3,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.2895,
+      "qps": 69.083,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 74.348,
+        "p50_ms": 115.841,
+        "p95_ms": 136.343,
+        "p99_ms": 143.682,
+        "max_ms": 143.682,
+        "mean_ms": 113.036,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 59419
+    },
+    {
+      "mode": "stale",
+      "warmup": false,
+      "round": 1,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.4015,
+      "qps": 49.815,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 114.328,
+        "p50_ms": 175.476,
+        "p95_ms": 220.439,
+        "p99_ms": 244.705,
+        "max_ms": 244.705,
+        "mean_ms": 179.29,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 59556
+    },
+    {
+      "mode": "stale",
+      "warmup": false,
+      "round": 2,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.3413,
+      "qps": 58.595,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 78.769,
+        "p50_ms": 151.1,
+        "p95_ms": 192.442,
+        "p99_ms": 204.729,
+        "max_ms": 204.729,
+        "mean_ms": 143.942,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 59662
+    },
+    {
+      "mode": "stale",
+      "warmup": false,
+      "round": 3,
+      "concurrency": 20,
+      "requests": 20,
+      "wall_seconds": 0.3791,
+      "qps": 52.75,
+      "status_distribution": {
+        "200": 20
+      },
+      "latency": {
+        "count": 20,
+        "min_ms": 102.107,
+        "p50_ms": 183.872,
+        "p95_ms": 208.812,
+        "p99_ms": 217.851,
+        "max_ms": 217.851,
+        "mean_ms": 173.737,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "session_touch_failed_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "server_url_port": 59768
+    }
+  ],
+  "medians": {
+    "fresh": {
+      "mode": "fresh",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 69.083,
+      "p50_ms_median": 115.876,
+      "p95_ms_median": 138.171,
+      "p99_ms_median": 143.682,
+      "max_ms_median": 143.682,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    },
+    "stale": {
+      "mode": "stale",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 52.75,
+      "p50_ms_median": 175.476,
+      "p95_ms_median": 208.812,
+      "p99_ms_median": 217.851,
+      "max_ms_median": 217.851,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    }
+  }
+}

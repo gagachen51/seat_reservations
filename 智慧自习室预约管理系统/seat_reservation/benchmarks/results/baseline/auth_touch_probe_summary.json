@@ -1,0 +1,28 @@
+{
+  "medians": {
+    "fresh": {
+      "mode": "fresh",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 69.083,
+      "p50_ms_median": 115.876,
+      "p95_ms_median": 138.171,
+      "p99_ms_median": 143.682,
+      "max_ms_median": 143.682,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    },
+    "stale": {
+      "mode": "stale",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 52.75,
+      "p50_ms_median": 175.476,
+      "p95_ms_median": 208.812,
+      "p99_ms_median": 217.851,
+      "max_ms_median": 217.851,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    }
+  }
+}

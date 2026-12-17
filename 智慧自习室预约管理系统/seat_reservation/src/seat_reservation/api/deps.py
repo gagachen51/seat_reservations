@@ -7,9 +7,10 @@
 
 from __future__ import annotations
 
-from typing import Iterator
+from typing import AsyncIterator, Iterator
 
 from fastapi import Depends, Request
+from fastapi.concurrency import contextmanager_in_threadpool, run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from ..domain.engine import DomainEngine
@@ -57,10 +58,31 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else ""
 
 
-def write_engine(request: Request) -> Iterator[DomainEngine]:
+async def write_engine(request: Request) -> AsyncIterator[DomainEngine]:
+    """高并发写请求先在事件循环的串行门闸排队，再进线程池执行写事务。
+
+    * 连接创建与 PRAGMA 在门闸外完成，门闸内只覆盖 ``BEGIN IMMEDIATE``、
+      业务逻辑与 ``COMMIT``，避免把建连开销串行化。
+    * 同一时刻只有一个写请求进入同步线程池执行写事务，其余在事件循环等待，
+      既避免 AnyIO 40-token 线程池饥饿自锁，又保留 SQLite 的
+      ``BEGIN IMMEDIATE`` 写保护。
+    """
     ctx: AppContext = request.app.state.ctx
-    with ctx.engine(write=True) as engine:
-        yield engine
+    conn = await run_in_threadpool(ctx.db.connect)
+    transferred = False
+    try:
+        async with ctx.write_gate.hold():
+            async with contextmanager_in_threadpool(
+                ctx.engine_on_connection(conn, write=True)
+            ) as engine:
+                transferred = True
+                yield engine
+    finally:
+        if not transferred:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001 - 释放预创建连接
+                pass
 
 
 def read_engine(request: Request) -> Iterator[DomainEngine]:

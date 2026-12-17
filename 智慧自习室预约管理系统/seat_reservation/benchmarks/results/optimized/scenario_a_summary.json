@@ -1,0 +1,51 @@
+{
+  "medians": [
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 20,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 0.3777,
+      "p50_ms_median": 138.628,
+      "p95_ms_median": 161.233,
+      "p99_ms_median": 165.258,
+      "max_ms_median": 165.258,
+      "qps_median": 52.946
+    },
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 50,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 0.7791,
+      "p50_ms_median": 327.923,
+      "p95_ms_median": 377.541,
+      "p99_ms_median": 394.427,
+      "max_ms_median": 394.427,
+      "qps_median": 64.178
+    },
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 100,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 1.3867,
+      "p50_ms_median": 574.564,
+      "p95_ms_median": 647.07,
+      "p99_ms_median": 667.11,
+      "max_ms_median": 667.902,
+      "qps_median": 72.115
+    }
+  ],
+  "assertions": {
+    "all_rounds_exactly_one_success": true,
+    "all_rounds_zero_oversell": true,
+    "any_oversold": false
+  }
+}

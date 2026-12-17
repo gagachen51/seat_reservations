@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
+import json
 from datetime import date, datetime
+
+import anyio
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, Response
 
 from ...domain.engine import DomainEngine
+from ...logging_setup import get_logger
 from ...domain.models import Actor, Page, Role
 from ...errors import AppError, Forbidden, ValidationFailed
 from ...service.container import AppContext
@@ -40,6 +45,7 @@ from ..schemas import (
 )
 
 router = APIRouter(tags=["admin"])
+logger = get_logger(__name__)
 
 @router.get("/admin/stats", summary="运营看板")
 def admin_stats(
@@ -50,24 +56,46 @@ def admin_stats(
     return success(engine.admin_stats(actor, room_id, datetime.now()))
 
 
+def _etag_matches(header_value: str | None, etag: str) -> bool:
+    if not header_value:
+        return False
+    for part in header_value.split(","):
+        candidate = part.strip()
+        if candidate == "*":
+            return True
+        if candidate.startswith("W/"):
+            candidate = candidate[2:].strip()
+        if candidate == etag:
+            return True
+    return False
+
+
 @router.get("/admin/analytics", summary="运营分析")
 def admin_analytics(
+    request: Request,
     date_from: date | None = None,
     date_to: date | None = None,
     room_id: str | None = None,
     actor: Actor = Depends(get_actor),
     engine: DomainEngine = Depends(read_engine),
-) -> JSONResponse:
+) -> Response:
     # 日期默认值、90 天上限、权限和房间存在性都由 DomainEngine 处理。
-    return success(
-        engine.admin_analytics(
-            actor,
-            date_from=date_from,
-            date_to=date_to,
-            room_id=room_id,
-            now=datetime.now(),
-        )
+    data = engine.admin_analytics(
+        actor,
+        date_from=date_from,
+        date_to=date_to,
+        room_id=room_id,
+        now=datetime.now(),
     )
+    # ETag 基于完整响应数据摘要（含缓存命中时保持不变的 generated_at），
+    # 命中 If-None-Match 返回 304 且不重复传输分析体。
+    canonical = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    etag = '"' + hashlib.sha256(canonical.encode("utf-8")).hexdigest() + '"'
+    if _etag_matches(request.headers.get("if-none-match"), etag):
+        return Response(status_code=304, headers={"ETag": etag})
+    response = success(data)
+    response.headers["ETag"] = etag
+    return response
 
 
 @router.get("/teacher/dashboard", summary="教师本班汇总")
@@ -580,52 +608,132 @@ def _csv_safe(value):
     return cleaned
 
 
+def _fetch_export_rows(
+    ctx: AppContext,
+    actor: Actor,
+    kind: str,
+    date_from: date | None,
+    date_to: date | None,
+    now: datetime,
+) -> tuple[list[str], list[list[object]]]:
+    """只读事务内完成权限校验、日期校验与取数；事务随 with 结束立即释放。"""
+    with ctx.engine(write=False) as engine:
+        return engine.export_rows(
+            actor,
+            kind,
+            date_from=date_from,
+            date_to=date_to,
+            audit=False,
+            now=now,
+        )
+
+
+def _serialize_csv_payload(headers: list[str], rows: list[list[object]]) -> bytes:
+    """事务外完成 CSV 清洗与字节序列化，避免占用 SQLite 写锁。"""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\r\n")
+    writer.writerow([_csv_safe(cell) for cell in headers])
+    writer.writerows([[_csv_safe(cell) for cell in row] for row in rows])
+    return ("\ufeff" + buffer.getvalue()).encode("utf-8")
+
+
+async def _write_export_audit(
+    ctx: AppContext,
+    actor: Actor,
+    kind: str,
+    date_from: date | None,
+    date_to: date | None,
+    *,
+    result: str,
+    details: dict[str, object],
+    now: datetime,
+    ip: str,
+) -> float:
+    """极短 BEGIN IMMEDIATE 写事务记录成功/拒绝审计，并返回持锁耗时。"""
+    payload = {
+        "kind": kind,
+        "date_from": date_from.isoformat() if date_from else None,
+        "date_to": date_to.isoformat() if date_to else None,
+        **details,
+    }
+
+    def _write() -> float:
+        before = ctx.db.metrics_snapshot()
+        with ctx.engine(write=True) as engine:
+            engine.audit_event(
+                actor,
+                "export_csv",
+                "export",
+                kind,
+                result=result,
+                details=payload,
+                now=now,
+                ip=ip,
+            )
+        after = ctx.db.metrics_snapshot()
+        hold_ms = round(
+            float(after["hold_total_ms"]) - float(before["hold_total_ms"]), 3
+        )
+        logger.info(
+            "export_csv audit kind=%s result=%s write_lock_ms=%s",
+            kind,
+            result,
+            hold_ms,
+        )
+        return hold_ms
+
+    async with ctx.write_gate.hold():
+        return await anyio.to_thread.run_sync(_write)
+
+
 @router.get("/admin/export/{kind}.csv", summary="CSV 导出")
-def export_csv(
+async def export_csv(
     kind: str,
     request: Request,
     date_from: date | None = None,
     date_to: date | None = None,
     actor: Actor = Depends(get_actor),
-    engine: DomainEngine = Depends(write_engine),
+    ctx: AppContext = Depends(get_context),
 ) -> Response:
     now = datetime.now()
+    ip = client_ip(request)
     try:
-        headers, rows = engine.export_rows(
-            actor,
-            kind,
-            date_from=date_from,
-            date_to=date_to,
-            audit=True,
-            now=now,
+        headers, rows = await anyio.to_thread.run_sync(
+            _fetch_export_rows, ctx, actor, kind, date_from, date_to, now
         )
     except AppError as exc:
-        # 拒绝也必须留痕；捕获后正常返回，使 write_engine 提交该审计记录。
-        engine.audit_event(
+        # 拒绝也必须留痕；读事务已结束，拒绝审计在独立短写事务中提交。
+        await _write_export_audit(
+            ctx,
             actor,
-            "export_csv",
-            "export",
             kind,
+            date_from,
+            date_to,
             result="denied",
             details={
-                "kind": kind,
-                "date_from": date_from.isoformat() if date_from else None,
-                "date_to": date_to.isoformat() if date_to else None,
                 "error": exc.code,
                 "status": exc.status_code,
             },
             now=now,
-            ip=client_ip(request),
+            ip=ip,
         )
         return JSONResponse(exc.to_payload(), status_code=exc.status_code)
-    buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\r\n")
-    writer.writerow([_csv_safe(cell) for cell in headers])
-    writer.writerows([[_csv_safe(cell) for cell in row] for row in rows])
-    payload = "\ufeff" + buffer.getvalue()
+
+    payload = await anyio.to_thread.run_sync(_serialize_csv_payload, headers, rows)
+    await _write_export_audit(
+        ctx,
+        actor,
+        kind,
+        date_from,
+        date_to,
+        result="success",
+        details={"rows": len(rows)},
+        now=now,
+        ip=ip,
+    )
     filename = f"{kind}-{now:%Y%m%d-%H%M}.csv"
     return Response(
-        content=payload.encode("utf-8"),
+        content=payload,
         media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="{kind}.csv"; filename*=UTF-8\'\'{filename}'

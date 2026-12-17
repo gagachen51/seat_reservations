@@ -1,0 +1,314 @@
+{
+  "generated_at": "2026-12-17T15:35:28",
+  "seed": 20261216,
+  "environment": {
+    "captured_at": "2026-12-17T15:32:16",
+    "os": "Windows-11-10.0.26300-SP0",
+    "os_version": "10.0.26300",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "logical_cpus": 32,
+    "memory_total_bytes": 34141495296,
+    "memory_total_gib": 31.8,
+    "memory_available_bytes": 17276088320,
+    "python": "3.12.16",
+    "python_executable": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe",
+    "sqlite": "3.55.0",
+    "fastapi": "0.115.6",
+    "uvicorn": "0.34.0",
+    "pydantic": "2.10.4",
+    "httpx": "0.28.1",
+    "app_version": "3.1.0"
+  },
+  "dataset": {
+    "seed": 20261216,
+    "generated_at": "2026-12-17 15:32:17",
+    "db_path_temp": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\benchmark_base.db",
+    "db_size_bytes": 32509952,
+    "migrations_applied": [
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "schema_version": 6,
+    "journal_mode": "wal",
+    "integrity_check": "ok",
+    "foreign_key_issues": 0,
+    "requested": {
+      "students": 5000,
+      "teachers": 20,
+      "room_admins": 4,
+      "sys_admins": 2,
+      "rooms": 20,
+      "seats_per_room": 50,
+      "reservations": 50000,
+      "days": 120
+    },
+    "allocation": {
+      "historical_days": 120,
+      "historical_reservations": 46000,
+      "today_active": 1000,
+      "checkin_pending": 300,
+      "due_pending": 20,
+      "future_pending": 2680
+    },
+    "counts": {
+      "users": 5026,
+      "rooms": 20,
+      "seats": 1000,
+      "reservations": 50000,
+      "reservation_slots": 8000,
+      "violations": 1500,
+      "credit_logs": 3000,
+      "waitlist": 2000,
+      "complaints": 600,
+      "reviews": 4000,
+      "audit_logs": 10000,
+      "sessions": 5020,
+      "system_params": 34,
+      "sequences": 132,
+      "schema_migrations": 5
+    },
+    "dates": {
+      "today": "2026-12-17",
+      "historical_from": "2026-08-19",
+      "bench_day": "2026-12-20",
+      "bench_day_alt": "2026-12-21",
+      "future_seeded_offsets": [
+        1,
+        2,
+        5,
+        6
+      ]
+    },
+    "export_range": {
+      "date_from": "2026-10-26",
+      "date_to": "2026-11-20",
+      "rows": 10000
+    },
+    "admin_session_count": 20,
+    "admin_primary": "AD0001",
+    "qr_secret": "bench-qr-secret-20261216",
+    "token_scheme": {
+      "student_token": "bench-token-student-{index:05d}",
+      "student_csrf": "bench-csrf-student-{index:05d}",
+      "admin_token": "bench-token-admin-{index:02d}",
+      "admin_csrf": "bench-csrf-admin-{index:02d}",
+      "session_last_seen_at": "generated_at; each round copy refreshes last_seen_at to round start so business paths are isolated (authenticate() touch is probed separately)"
+    },
+    "generation_seconds": 9.987
+  },
+  "explain": {
+    "total_queries": 31,
+    "scan_queries": 0,
+    "scan_list": []
+  },
+  "scenario_a_medians": [
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 20,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 0.3777,
+      "p50_ms_median": 138.628,
+      "p95_ms_median": 161.233,
+      "p99_ms_median": 165.258,
+      "max_ms_median": 165.258,
+      "qps_median": 52.946
+    },
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 50,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 0.7791,
+      "p50_ms_median": 327.923,
+      "p95_ms_median": 377.541,
+      "p99_ms_median": 394.427,
+      "max_ms_median": 394.427,
+      "qps_median": 64.178
+    },
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 100,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 0.0,
+      "oversold_any": false,
+      "wall_seconds_median": 1.3867,
+      "p50_ms_median": 574.564,
+      "p95_ms_median": 647.07,
+      "p99_ms_median": 667.11,
+      "max_ms_median": 667.902,
+      "qps_median": 72.115
+    }
+  ],
+  "scenario_a_assertions": {
+    "all_rounds_exactly_one_success": true,
+    "all_rounds_zero_oversell": true,
+    "any_oversold": false
+  },
+  "scenario_b_medians": [
+    {
+      "scenario": "B_scattered_writes",
+      "concurrency": 20,
+      "rounds": 3,
+      "requests_median": 340.0,
+      "request_tps_median": 125.488,
+      "ops_tps_median": 73.816,
+      "p50_ms_median": 138.339,
+      "p95_ms_median": 210.376,
+      "p99_ms_median": 245.966,
+      "max_ms_median": 263.609,
+      "http_5xx_median": 0.0,
+      "success_rate_all_requests_median": 1.0
+    },
+    {
+      "scenario": "B_scattered_writes",
+      "concurrency": 50,
+      "rounds": 3,
+      "requests_median": 170.0,
+      "request_tps_median": 94.43,
+      "ops_tps_median": 55.547,
+      "p50_ms_median": 329.296,
+      "p95_ms_median": 631.693,
+      "p99_ms_median": 661.832,
+      "max_ms_median": 663.64,
+      "http_5xx_median": 0.0,
+      "success_rate_all_requests_median": 1.0
+    }
+  ],
+  "scenario_c_medians": [
+    {
+      "scenario": "C_mixed_interference",
+      "concurrency": 50,
+      "rounds": 3,
+      "requests_median": 1330.0,
+      "request_tps_median": 100.654,
+      "read_tps_median": 71.214,
+      "write_tps_median": 29.439,
+      "read_ratio_median": 0.7075,
+      "write_ratio_median": 0.2925,
+      "p50_ms_median": 198.058,
+      "p95_ms_median": 1430.415,
+      "p99_ms_median": 1614.772,
+      "max_ms_median": 1952.537,
+      "http_5xx_median": 0.0,
+      "sweep_duration_ms_median": 2117.835,
+      "export_latency_ms_median": 8068.149,
+      "export_rows_median": 10000.0
+    }
+  ],
+  "scenario_d_medians": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 102.67,
+      "p50_ms_median": 30.39,
+      "p95_ms_median": 53.58,
+      "p99_ms_median": 58.215,
+      "max_ms_median": 58.215,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 95.344,
+      "p50_ms_median": 36.796,
+      "p95_ms_median": 52.347,
+      "p99_ms_median": 59.203,
+      "max_ms_median": 59.203,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 80.865,
+      "p50_ms_median": 42.968,
+      "p95_ms_median": 63.893,
+      "p99_ms_median": 75.56,
+      "max_ms_median": 75.56,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 144.285,
+      "p50_ms_median": 74.934,
+      "p95_ms_median": 116.635,
+      "p99_ms_median": 133.757,
+      "max_ms_median": 133.757,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 132.593,
+      "p50_ms_median": 79.217,
+      "p95_ms_median": 118.314,
+      "p99_ms_median": 122.197,
+      "max_ms_median": 122.197,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 99.461,
+      "p50_ms_median": 111.206,
+      "p95_ms_median": 196.124,
+      "p99_ms_median": 201.06,
+      "max_ms_median": 201.06,
+      "http_5xx_median": 0.0
+    }
+  ],
+  "auth_touch_probe_medians": {
+    "fresh": {
+      "mode": "fresh",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 38.395,
+      "p50_ms_median": 254.692,
+      "p95_ms_median": 278.365,
+      "p99_ms_median": 279.572,
+      "max_ms_median": 279.572,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    },
+    "stale": {
+      "mode": "stale",
+      "rounds": 3,
+      "requests": 20.0,
+      "qps_median": 32.959,
+      "p50_ms_median": 299.587,
+      "p95_ms_median": 343.69,
+      "p99_ms_median": 362.065,
+      "max_ms_median": 362.065,
+      "session_touch_failed_median": 0.0,
+      "http_non_200_median": 0.0
+    }
+  }
+}

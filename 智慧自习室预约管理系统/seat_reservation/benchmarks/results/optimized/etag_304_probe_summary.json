@@ -1,0 +1,40 @@
+{
+  "medians": [
+    {
+      "window_days": 7,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 146.333,
+      "p50_ms_median": 77.374,
+      "p95_ms_median": 136.304,
+      "p99_ms_median": 139.463,
+      "max_ms_median": 139.463,
+      "status_304_median": 90.0
+    },
+    {
+      "window_days": 30,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 142.702,
+      "p50_ms_median": 90.793,
+      "p95_ms_median": 141.262,
+      "p99_ms_median": 152.637,
+      "max_ms_median": 152.637,
+      "status_304_median": 90.0
+    },
+    {
+      "window_days": 90,
+      "concurrency": 15,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 119.098,
+      "p50_ms_median": 108.898,
+      "p95_ms_median": 158.248,
+      "p99_ms_median": 184.24,
+      "max_ms_median": 184.24,
+      "status_304_median": 90.0
+    }
+  ]
+}
