@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 import unicodedata
 from dataclasses import dataclass
@@ -246,40 +247,48 @@ class AuthService:
         row = None
         user = None
         # 读事务：鉴权是每个请求的高频路径，不应占用写锁（并发与只读介质都更稳）。
+        # 单条 JOIN 同时取会话和用户，避免同一请求内两次查询。
         with self.db.transaction(write=False) as conn:
-            row = conn.execute(
-                "SELECT * FROM sessions WHERE token_hash = ?", (token_hash,)
-            ).fetchone()
+            row, user = SqliteRepository(conn).get_session_with_user(token_hash)
             if row is None:
                 return None
-            expires_at = datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S")
-            last_seen = datetime.strptime(row["last_seen_at"], "%Y-%m-%d %H:%M:%S")
+            expires_at = datetime.strptime(
+                row["session_expires_at"], "%Y-%m-%d %H:%M:%S"
+            )
+            last_seen = datetime.strptime(
+                row["session_last_seen_at"], "%Y-%m-%d %H:%M:%S"
+            )
             idle_deadline = last_seen + timedelta(minutes=self.settings.session_idle_minutes)
             if now >= expires_at or now >= idle_deadline:
                 expired = True
-            else:
-                user = SqliteRepository(conn).get_user(row["user_id"])
-                if user is None or not user.is_active:
-                    expired = True
+            elif user is None or not user.is_active:
+                expired = True
 
         if expired:
             self._delete_session(token_hash)
             return None
         assert row is not None and user is not None
         if (now - last_seen).total_seconds() > 120:
-            # 滑动续期是尽力而为：写失败不影响本次请求。
+            # 滑动续期是尽力而为：短 busy_timeout + 零重试，遇忙直接跳过，
+            # 不让只读请求为续期长时间占用线程或争抢写锁。
             try:
-                with self.db.transaction() as conn:
+                with self.db.touch_transaction() as conn:
                     conn.execute(
                         "UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?",
                         (now.strftime("%Y-%m-%d %H:%M:%S"), token_hash),
                     )
+            except sqlite3.OperationalError as exc:
+                lowered = str(exc).lower()
+                if "locked" in lowered or "busy" in lowered:
+                    logger.debug("session touch skipped: busy")
+                else:
+                    logger.warning("session touch failed", exc_info=True)
             except Exception:  # noqa: BLE001 - 续期失败不阻断业务
                 logger.warning("session touch failed", exc_info=True)
         return AuthSession(
             user=user,
             token_hash=token_hash,
-            csrf_token=row["csrf_token"],
+            csrf_token=row["session_csrf_token"],
             expires_at=expires_at,
             last_seen_at=now,
         )

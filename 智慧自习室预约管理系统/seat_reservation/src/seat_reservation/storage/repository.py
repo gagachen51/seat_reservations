@@ -321,6 +321,31 @@ class SqliteRepository:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def get_session_with_user(self, token_hash: str) -> tuple[sqlite3.Row | None, User | None]:
+        """认证热点：一次 JOIN 取会话与用户，避免两个往返查询。
+
+        返回的 row 带 ``session_*`` 字段；用户字段直接映射为 ``User``。
+        用户已不存在时 user 为 None（与旧实现“查不到用户即会话失效”一致）。
+        """
+        row = self.conn.execute(
+            """
+            SELECT s.token_hash AS session_token_hash,
+                   s.csrf_token AS session_csrf_token,
+                   s.expires_at AS session_expires_at,
+                   s.last_seen_at AS session_last_seen_at,
+                   s.user_id AS session_user_id,
+                   u.*
+            FROM sessions s
+            LEFT JOIN users u ON u.id = s.user_id
+            WHERE s.token_hash = ?
+            """,
+            (token_hash,),
+        ).fetchone()
+        if row is None:
+            return None, None
+        user = self._user(row) if row["id"] is not None else None
+        return row, user
+
     def delete_sessions(self, user_id: str, except_token_hash: str | None = None) -> int:
         sql = "DELETE FROM sessions WHERE user_id = ?"
         params = [user_id]
@@ -649,6 +674,72 @@ class SqliteRepository:
             items.append(data)
         return Page(items, total, page, page_size)
 
+    def sweep_lookup(
+        self, seat_ids: Sequence[str] | None = None
+    ) -> tuple[dict[str, Room], dict[str, Seat], dict[str, list[SeatBlock]]]:
+        """预加载 sweep 资源映射，消除逐条 N+1 查表。
+
+        传入 ``seat_ids`` 时只加载本批涉及的座位/房间/封禁，避免每个小批
+        重复加载全量 1000 个座位。
+        """
+        ids = None
+        if seat_ids is not None:
+            ids = sorted(set(seat_ids))
+            if not ids:
+                return {}, {}, {}
+        if ids is None:
+            seat_rows = self.conn.execute("SELECT * FROM seats").fetchall()
+        else:
+            seat_rows = self.conn.execute(
+                f"SELECT * FROM seats WHERE id IN ({_placeholders(len(ids))})",
+                ids,
+            ).fetchall()
+        seats = {row["id"]: self._seat(row) for row in seat_rows}
+        room_ids = sorted({seat.room_id for seat in seats.values()})
+        if room_ids:
+            room_rows = self.conn.execute(
+                f"SELECT * FROM rooms WHERE id IN ({_placeholders(len(room_ids))})",
+                room_ids,
+            ).fetchall()
+        else:
+            room_rows = []
+        rooms = {row["id"]: self._room(row) for row in room_rows}
+        active_blocks: dict[str, list[SeatBlock]] = {}
+        if ids is None:
+            block_rows = self.conn.execute(
+                "SELECT * FROM seat_blocks WHERE released_at IS NULL"
+            ).fetchall()
+        else:
+            block_rows = self.conn.execute(
+                f"SELECT * FROM seat_blocks WHERE released_at IS NULL AND seat_id IN ({_placeholders(len(ids))})",
+                ids,
+            ).fetchall()
+        for row in block_rows:
+            block = self._seat_block(row)
+            active_blocks.setdefault(block.seat_id, []).append(block)
+        return rooms, seats, active_blocks
+
+    def list_due_seat_block_ids(self, now: datetime) -> list[str]:
+        rows = self.conn.execute(
+            """
+            SELECT id FROM seat_blocks
+            WHERE released_at IS NULL AND end_at <= ?
+            ORDER BY end_at, id
+            """,
+            (fmt_datetime(now),),
+        ).fetchall()
+        return [row["id"] for row in rows]
+
+    def get_seat_blocks_by_ids(self, block_ids: Sequence[str]) -> list[SeatBlock]:
+        ids = list(block_ids)
+        if not ids:
+            return []
+        rows = self.conn.execute(
+            f"SELECT * FROM seat_blocks WHERE id IN ({_placeholders(len(ids))})",
+            ids,
+        ).fetchall()
+        return [self._seat_block(row) for row in rows]
+
     def expire_seat_blocks(self, now: datetime) -> list[SeatBlock]:
         """关闭所有已到期且未释放的封禁记录，返回被关闭的记录（不修改座位）。"""
         rows = self.conn.execute(
@@ -683,6 +774,16 @@ class SqliteRepository:
     # ------------------------------------------------------------------
     # 预约
     # ------------------------------------------------------------------
+    def get_reservations_by_ids(self, reservation_ids: Sequence[str]) -> list[Reservation]:
+        ids = list(reservation_ids)
+        if not ids:
+            return []
+        rows = self.conn.execute(
+            f"SELECT * FROM reservations WHERE id IN ({_placeholders(len(ids))})",
+            ids,
+        ).fetchall()
+        return [self._reservation(row) for row in rows]
+
     def get_reservation(self, reservation_id: str) -> Reservation | None:
         row = self.conn.execute(
             "SELECT * FROM reservations WHERE id = ?", (reservation_id,)
@@ -1441,6 +1542,16 @@ class SqliteRepository:
             item.update({"room_id": row["room_id"], "room_name": row["room_name"]})
             items.append(item)
         return Page(items, total, page, page_size)
+
+    def get_waitlists_by_ids(self, entry_ids: Sequence[str]) -> list[WaitlistEntry]:
+        ids = list(entry_ids)
+        if not ids:
+            return []
+        rows = self.conn.execute(
+            f"SELECT * FROM waitlist WHERE id IN ({_placeholders(len(ids))})",
+            ids,
+        ).fetchall()
+        return [self._waitlist(row) for row in rows]
 
     def due_waitlist(self, now: datetime) -> list[WaitlistEntry]:
         rows = self.conn.execute(

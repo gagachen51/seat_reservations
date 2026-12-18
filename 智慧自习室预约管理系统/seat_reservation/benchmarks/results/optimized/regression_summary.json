@@ -1,0 +1,16 @@
+{
+  "pytest": {
+    "passed": 520,
+    "skipped": 1,
+    "failed": 0
+  },
+  "node": {
+    "pass": 39,
+    "fail": 0,
+    "skipped": 0
+  },
+  "commands": {
+    "pytest": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe -m pytest -q",
+    "node": "node --test tests/*.test.cjs"
+  }
+}

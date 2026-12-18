@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-17T15:37:16",
+  "environment": {
+    "captured_at": "2026-12-17T15:37:18",
+    "os": "Windows-11-10.0.26300-SP0",
+    "os_version": "10.0.26300",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "logical_cpus": 32,
+    "memory_total_bytes": 34141495296,
+    "memory_total_gib": 31.8,
+    "memory_available_bytes": 17643155456,
+    "python": "3.12.16",
+    "python_executable": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe",
+    "sqlite": "3.55.0",
+    "fastapi": "0.115.6",
+    "uvicorn": "0.34.0",
+    "pydantic": "2.10.4",
+    "httpx": "0.28.1",
+    "app_version": "3.1.0"
+  },
+  "steps": [
+    {
+      "name": "scenario_d_cold_cache",
+      "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_d_analytics.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\optimized\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\work_extras\\d_cold --analytics-cache-ttl 0 --out-prefix scenario_d_cold",
+      "started_at": "2026-12-17T15:35:28",
+      "duration_seconds": 81.958,
+      "returncode": 0,
+      "stdout_tail": ": 103.05, \"p95_ms\": 126.113, \"p99_ms\": 129.871, \"max_ms\": 129.871, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 1, \"requests\": 30, \"qps\": 19.303, \"p50_ms\": 243.891, \"p95_ms\": 272.708, \"p99_ms\": 272.723, \"max_ms\": 272.723, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 2, \"requests\": 30, \"qps\": 17.398, \"p50_ms\": 269.16, \"p95_ms\": 300.705, \"p99_ms\": 310.306, \"max_ms\": 310.306, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 3, \"requests\": 30, \"qps\": 18.486, \"p50_ms\": 253.339, \"p95_ms\": 276.937, \"p99_ms\": 278.315, \"max_ms\": 278.315, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 7, \"round\": 1, \"requests\": 90, \"qps\": 70.413, \"p50_ms\": 185.009, \"p95_ms\": 231.648, \"p99_ms\": 240.434, \"max_ms\": 240.434, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 7, \"round\": 2, \"requests\": 90, \"qps\": 68.997, \"p50_ms\": 189.579, \"p95_ms\": 238.89, \"p99_ms\": 245.906, \"max_ms\": 245.906, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 7, \"round\": 3, \"requests\": 90, \"qps\": 71.228, \"p50_ms\": 185.012, \"p95_ms\": 226.728, \"p99_ms\": 236.458, \"max_ms\": 236.458, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 30, \"round\": 1, \"requests\": 90, \"qps\": 32.591, \"p50_ms\": 445.336, \"p95_ms\": 537.75, \"p99_ms\": 552.249, \"max_ms\": 552.249, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 30, \"round\": 2, \"requests\": 90, \"qps\": 31.213, \"p50_ms\": 462.425, \"p95_ms\": 537.389, \"p99_ms\": 549.065, \"max_ms\": 549.065, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 30, \"round\": 3, \"requests\": 90, \"qps\": 30.854, \"p50_ms\": 475.377, \"p95_ms\": 542.811, \"p99_ms\": 558.634, \"max_ms\": 558.634, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 1, \"requests\": 90, \"qps\": 12.956, \"p50_ms\": 1158.154, \"p95_ms\": 1286.802, \"p99_ms\": 1332.556, \"max_ms\": 1332.556, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 2, \"requests\": 90, \"qps\": 12.5, \"p50_ms\": 1153.205, \"p95_ms\": 1383.979, \"p99_ms\": 1402.833, \"max_ms\": 1402.833, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 3, \"requests\": 90, \"qps\": 12.16, \"p50_ms\": 1162.384, \"p95_ms\": 1531.147, \"p99_ms\": 1556.271, \"max_ms\": 1556.271, \"status\": {\"200\": 90}}\n{\"scenario\": \"D_done\", \"medians\": [{\"scenario\": \"D_analytics_reads\", \"concurrency\": 5, \"window_days\": 7, \"rounds\": 3, \"requests_median\": 30.0, \"qps_median\": 80.164, \"p50_ms_median\": 48.586, \"p95_ms_median\": 59.893, \"p99_ms_median\": 62.601, \"max_ms_median\": 62.601, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 5, \"window_days\": 30, \"rounds\": 3, \"requests_median\": 30.0, \"qps_median\": 38.111, \"p50_ms_median\": 115.691, \"p95_ms_median\": 144.032, \"p99_ms_median\": 146.376, \"max_ms_median\": 146.376, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 5, \"window_days\": 90, \"rounds\": 3, \"requests_median\": 30.0, \"qps_median\": 18.486, \"p50_ms_median\": 253.339, \"p95_ms_median\": 276.937, \"p99_ms_median\": 278.315, \"max_ms_median\": 278.315, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 15, \"window_days\": 7, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 70.413, \"p50_ms_median\": 185.012, \"p95_ms_median\": 231.648, \"p99_ms_median\": 240.434, \"max_ms_median\": 240.434, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 15, \"window_days\": 30, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 31.213, \"p50_ms_median\": 462.425, \"p95_ms_median\": 537.75, \"p99_ms_median\": 552.249, \"max_ms_median\": 552.249, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 15, \"window_days\": 90, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 12.5, \"p50_ms_median\": 1158.154, \"p95_ms_median\": 1383.979, \"p99_ms_median\": 1402.833, \"max_ms_median\": 1402.833, \"http_5xx_median\": 0.0}]}\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "etag_304_probe",
+      "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\probe_etag.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\optimized\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\work_extras\\etag",
+      "started_at": "2026-12-17T15:36:50",
+      "duration_seconds": 21.86,
+      "returncode": 0,
+      "stdout_tail": "{\"probe\": \"etag_304_done\", \"medians\": [{\"window_days\": 7, \"concurrency\": 15, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 146.333, \"p50_ms_median\": 77.374, \"p95_ms_median\": 136.304, \"p99_ms_median\": 139.463, \"max_ms_median\": 139.463, \"status_304_median\": 90.0}, {\"window_days\": 30, \"concurrency\": 15, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 142.702, \"p50_ms_median\": 90.793, \"p95_ms_median\": 141.262, \"p99_ms_median\": 152.637, \"max_ms_median\": 152.637, \"status_304_median\": 90.0}, {\"window_days\": 90, \"concurrency\": 15, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 119.098, \"p50_ms_median\": 108.898, \"p95_ms_median\": 158.248, \"p99_ms_median\": 184.24, \"max_ms_median\": 184.24, \"status_304_median\": 90.0}]}\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "single_run_optimized",
+      "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\supplemental_single_run.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\optimized\\dataset.json --label optimized --out C:\\Users\\Duck\\Downloads\\seat_reservations-main\\seat_reservations-main\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\optimized\\single_run_optimized.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_0p7xf13p\\work_extras\\single",
+      "started_at": "2026-12-17T15:37:12",
+      "duration_seconds": 3.954,
+      "returncode": 0,
+      "stdout_tail": "{\"label\": \"optimized\", \"generated_at\": \"2026-12-17T15:37:16\", \"dataset_seed\": 20261216, \"export_csv\": {\"label\": \"optimized\", \"status\": 200, \"latency_ms\": 1094.109, \"bytes\": 1089547, \"data_rows\": 10000, \"export_range\": {\"date_from\": \"2026-10-26\", \"date_to\": \"2026-11-20\", \"rows\": 10000}, \"lock_metrics_available\": true, \"lock_metrics_delta\": {\"write_transactions\": 1, \"hold_total_ms\": 2.431, \"begin_wait_total_ms\": 0.014, \"write_retries\": 0, \"busy_errors\": 0}, \"server_url_port\": 59845}, \"run_timeout_sweep\": {\"label\": \"optimized\", \"returncode\": 0, \"duration_ms\": 734.074, \"summary\": {\"no_show\": 20, \"away_timeout\": 0, \"late_checkout\": 0, \"waitlist_expired\": 176, \"seat_blocks_expired\": 0, \"resource_unavailable\": 0, \"reminders\": 0}, \"stdout\": \"{\\\"no_show\\\": 20, \\\"away_timeout\\\": 0, \\\"late_checkout\\\": 0, \\\"waitlist_expired\\\": 176, \\\"seat_blocks_expired\\\": 0, \\\"resource_unavailable\\\": 0, \\\"reminders\\\": 0}\\n\", \"stderr\": \"\", \"command\": \"C:\\\\Users\\\\Duck\\\\anaconda3\\\\envs\\\\seat\\\\python.exe C:\\\\Users\\\\Duck\\\\Downloads\\\\seat_reservations-main\\\\seat_reservations-main\\\\智慧自习室预约管理系统\\\\seat_reservation\\\\run.py --db C:\\\\Users\\\\Duck\\\\AppData\\\\Local\\\\Temp\\\\seat_perf_bench_0p7xf13p\\\\work_extras\\\\single\\\\single_sweep_optimized.db sweep\"}, \"work_dir\": \"C:\\\\Users\\\\Duck\\\\AppData\\\\Local\\\\Temp\\\\seat_perf_bench_0p7xf13p\\\\work_extras\\\\single\"}\n",
+      "stderr_tail": ""
+    }
+  ]
+}

@@ -84,10 +84,11 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_sweep(args: argparse.Namespace) -> int:
+    from .domain.engine import run_timeout_sweep_batched
+
     ctx = _ctx(args)
     now = parse_datetime(args.at) if args.at else datetime.now()
-    with ctx.engine(write=True) as engine:
-        summary = engine.run_timeout_sweep(now)
+    summary = run_timeout_sweep_batched(ctx.db, now, batch_size=50)
     print(json.dumps(summary, ensure_ascii=False))
     return 0
 

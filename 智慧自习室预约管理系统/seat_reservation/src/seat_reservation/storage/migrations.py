@@ -441,15 +441,40 @@ _V5 = (
 )
 
 
+# v6：并发性能优化（阶段二）。仅新增针对阶段一 EXPLAIN QUERY PLAN 命中 SCAN
+# 的联合/局部索引；不改动任何既有唯一约束、主键或 audit_logs Append-Only 触发器。
+_V6 = (
+    # 运营分析 / 大区间预约导出：按日期范围过滤并覆盖聚合所需列
+    "CREATE INDEX IF NOT EXISTS ix_reservations_date_analytics ON reservations(date, seat_id, status, start_slot, end_slot, checked_in_at)",
+    "CREATE INDEX IF NOT EXISTS ix_reservations_status_checkin_deadline ON reservations(status, checkin_deadline)",
+    # GET /api/seats 占用查询：WHERE date=? AND slot>=? AND slot<?
+    "CREATE INDEX IF NOT EXISTS ix_slots_date_slot_seat ON reservation_slots(date, slot, seat_id)",
+    # 未释放封禁：座位视图时间窗查询与 sweep 到期封禁查询
+    "CREATE INDEX IF NOT EXISTS ix_seat_blocks_active_window ON seat_blocks(start_at, end_at) WHERE released_at IS NULL",
+    "CREATE INDEX IF NOT EXISTS ix_seat_blocks_active_end ON seat_blocks(end_at) WHERE released_at IS NULL",
+    # 候补：sweep 到期通知与按目标日期统计/导出
+    "CREATE INDEX IF NOT EXISTS ix_waitlist_status_deadline ON waitlist(status, confirm_deadline)",
+    "CREATE INDEX IF NOT EXISTS ix_waitlist_date_status ON waitlist(date, status, seat_id)",
+    # 运营分析 / 导出：按创建或发生时间范围过滤与排序
+    "CREATE INDEX IF NOT EXISTS ix_violations_occurred ON violations(occurred_at, type, reservation_id)",
+    "CREATE INDEX IF NOT EXISTS ix_reviews_created ON reviews(created_at, seat_id, rating)",
+    "CREATE INDEX IF NOT EXISTS ix_complaints_created ON complaints(created_at, id)",
+    "CREATE INDEX IF NOT EXISTS ix_blacklist_created ON blacklist(created_at, id)",
+    "CREATE INDEX IF NOT EXISTS ix_credit_created ON credit_logs(created_at, id)",
+)
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "initial_schema", _V1),
     Migration(2, "seat_block_lifecycle", _V2),
     Migration(4, "resource_constraints", _V4),
     Migration(5, "app_secrets", _V5),
+    Migration(6, "performance_indexes", _V6),
 )
 
 # 公共底座预留版本号（只增不减，后续迁移直接使用，不得复用）。
-# v3：共享层审计表/审计字段扩展；v4：B 模块资源/预约约束迁移；v5：运行期密钥表。
-LATEST_MIGRATION_VERSION = 5
+# v3：共享层审计表/审计字段扩展；v4：B 模块资源/预约约束迁移；v5：运行期密钥表；
+# v6：并发性能优化索引（仅新增索引）。
+LATEST_MIGRATION_VERSION = 6
 AUDIT_MIGRATION_VERSION = 3
 RESOURCE_MIGRATION_VERSION = 4

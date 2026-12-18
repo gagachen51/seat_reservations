@@ -30,9 +30,13 @@
 
 from __future__ import annotations
 
+import copy
 import sqlite3
+import threading
+import time
+from collections import OrderedDict
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Callable
 
 from ..domain.timeutil import hhmm
 
@@ -65,6 +69,78 @@ METRIC_NOTES: dict[str, str] = {
     "avg_minutes": "已完成预约的平均预约时长，不等同于实际在座时长。",
 }
 
+_CACHE_MISS = object()
+
+
+class TTLCache:
+    """线程安全、带容量上限与 TTL 的进程内缓存（LRU 淘汰）。"""
+
+    def __init__(
+        self,
+        max_size: int = 128,
+        ttl_seconds: float = 30.0,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.max_size = max(1, int(max_size))
+        self.ttl_seconds = max(0.0, float(ttl_seconds))
+        self._clock = clock
+        self._mutex = threading.Lock()
+        self._data: OrderedDict[Any, tuple[float, Any]] = OrderedDict()
+        self._hits = 0
+        self._misses = 0
+        self._sets = 0
+        self._evictions = 0
+        self._expirations = 0
+
+    def get(self, key: Any, default: Any = _CACHE_MISS) -> Any:
+        if self.ttl_seconds <= 0:
+            return default
+        now = self._clock()
+        with self._mutex:
+            item = self._data.get(key)
+            if item is None:
+                self._misses += 1
+                return default
+            expires_at, value = item
+            if now >= expires_at:
+                del self._data[key]
+                self._expirations += 1
+                self._misses += 1
+                return default
+            self._data.move_to_end(key)
+            self._hits += 1
+            return copy.deepcopy(value)
+
+    def set(self, key: Any, value: Any) -> None:
+        if self.ttl_seconds <= 0:
+            return
+        expires_at = self._clock() + self.ttl_seconds
+        with self._mutex:
+            if key in self._data:
+                del self._data[key]
+            self._data[key] = (expires_at, copy.deepcopy(value))
+            while len(self._data) > self.max_size:
+                self._data.popitem(last=False)
+                self._evictions += 1
+            self._sets += 1
+
+    def clear(self) -> None:
+        with self._mutex:
+            self._data.clear()
+
+    def snapshot(self) -> dict[str, int]:
+        with self._mutex:
+            return {
+                "size": len(self._data),
+                "max_size": self.max_size,
+                "hits": self._hits,
+                "misses": self._misses,
+                "sets": self._sets,
+                "evictions": self._evictions,
+                "expirations": self._expirations,
+            }
+
 
 def _rate(part: int, total: int) -> float:
     return round(part / total * 100, 1) if total else 0.0
@@ -92,25 +168,38 @@ def _reservation_where(room_id: str | None) -> tuple[str, list[Any]]:
     return clause, params
 
 
-def _daily_summary(conn: sqlite3.Connection, date_from: date, date_to: date, room_id: str | None) -> list[dict[str, Any]]:
+def _seats_join(room_id: str | None) -> str:
+    # 无房间过滤时查询不引用 s.*，避免无意义的 reservations × seats JOIN。
+    return " JOIN seats s ON s.id = r.seat_id" if room_id else ""
+
+
+def _daily_stats(
+    conn: sqlite3.Connection, date_from: date, date_to: date, room_id: str | None
+) -> list[sqlite3.Row]:
     where, room_params = _reservation_where(room_id)
-    rows = conn.execute(
+    return conn.execute(
         f"""
         SELECT r.date AS day,
                COUNT(*) AS reservations,
+               COALESCE(SUM(CASE WHEN r.status='pending' THEN 1 ELSE 0 END), 0) AS pending,
                COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed,
                COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show,
                COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
                COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released,
-               COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins
-        FROM reservations r
-        JOIN seats s ON s.id = r.seat_id
+               COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins,
+               COALESCE(SUM(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) ELSE 0 END), 0) AS completed_slots
+        FROM reservations r{_seats_join(room_id)}
         WHERE {where}
         GROUP BY r.date
         ORDER BY r.date
         """,
         [date_from.isoformat(), date_to.isoformat(), *room_params],
     ).fetchall()
+
+
+def _daily_items(
+    date_from: date, date_to: date, rows: list[sqlite3.Row]
+) -> list[dict[str, Any]]:
     indexed = {row["day"]: row for row in rows}
     items: list[dict[str, Any]] = []
     for day in _days(date_from, date_to):
@@ -130,6 +219,10 @@ def _daily_summary(conn: sqlite3.Connection, date_from: date, date_to: date, roo
     return items
 
 
+def _daily_summary(conn: sqlite3.Connection, date_from: date, date_to: date, room_id: str | None) -> list[dict[str, Any]]:
+    return _daily_items(date_from, date_to, _daily_stats(conn, date_from, date_to, room_id))
+
+
 def _peak_hours(conn: sqlite3.Connection, date_from: date, date_to: date, room_id: str | None) -> list[dict[str, Any]]:
     where, room_params = _reservation_where(room_id)
     rows = conn.execute(
@@ -137,8 +230,7 @@ def _peak_hours(conn: sqlite3.Connection, date_from: date, date_to: date, room_i
         SELECT r.start_slot AS slot,
                COUNT(*) AS count,
                AVG((r.end_slot - r.start_slot) * 30.0) AS avg_minutes
-        FROM reservations r
-        JOIN seats s ON s.id = r.seat_id
+        FROM reservations r{_seats_join(room_id)}
         WHERE {where}
         GROUP BY r.start_slot
         ORDER BY r.start_slot
@@ -166,29 +258,56 @@ def _room_ranking(conn: sqlite3.Connection, date_from: date, date_to: date, room
     room_sql += " ORDER BY id"
     rooms = conn.execute(room_sql, room_params).fetchall()
     days = max((date_to - date_from).days + 1, 0)
+
+    seat_sql = "SELECT room_id, COUNT(*) AS c FROM seats"
+    seat_params: list[Any] = []
+    if room_id:
+        seat_sql += " WHERE room_id = ?"
+        seat_params.append(room_id)
+    seat_sql += " GROUP BY room_id"
+    seat_counts = {
+        row["room_id"]: int(row["c"] or 0)
+        for row in conn.execute(seat_sql, seat_params).fetchall()
+    }
+
+    stats_where = "r.date BETWEEN ? AND ?"
+    stats_params: list[Any] = [date_from.isoformat(), date_to.isoformat()]
+    if room_id:
+        stats_where += " AND s.room_id = ?"
+        stats_params.append(room_id)
+    stats_rows = conn.execute(
+        f"""
+        SELECT s.room_id AS room_id,
+               COUNT(*) AS reservations,
+               COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed,
+               COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show,
+               COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
+               COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released,
+               COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins,
+               COALESCE(SUM(CASE WHEN r.status != 'cancelled' THEN r.end_slot - r.start_slot ELSE 0 END), 0) AS booked_slots,
+               AVG(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) * 30.0 END) AS avg_minutes
+        FROM reservations r
+        JOIN seats s ON s.id = r.seat_id
+        WHERE {stats_where}
+        GROUP BY s.room_id
+        """,
+        stats_params,
+    ).fetchall()
+    stats_by_room = {row["room_id"]: row for row in stats_rows}
+
     items: list[dict[str, Any]] = []
     for room in rooms:
-        seat_count = int(
-            conn.execute("SELECT COUNT(*) AS c FROM seats WHERE room_id = ?", (room["id"],)).fetchone()["c"]
-        )
-        row = conn.execute(
-            """
-            SELECT COUNT(*) AS reservations,
-                   COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed,
-                   COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show,
-                   COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
-                   COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released,
-                   COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins,
-                   COALESCE(SUM(CASE WHEN r.status != 'cancelled' THEN r.end_slot - r.start_slot ELSE 0 END), 0) AS booked_slots,
-                   AVG(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) * 30.0 END) AS avg_minutes
-            FROM reservations r
-            JOIN seats s ON s.id = r.seat_id
-            WHERE r.date BETWEEN ? AND ? AND s.room_id = ?
-            """,
-            (date_from.isoformat(), date_to.isoformat(), room["id"]),
-        ).fetchone()
+        seat_count = seat_counts.get(room["id"], 0)
+        row = stats_by_room.get(room["id"])
+        reservations = int(row["reservations"] or 0) if row else 0
+        completed = int(row["completed"] or 0) if row else 0
+        no_show = int(row["no_show"] or 0) if row else 0
+        cancelled = int(row["cancelled"] or 0) if row else 0
+        released = int(row["released"] or 0) if row else 0
+        checkins = int(row["checkins"] or 0) if row else 0
+        booked_slots = int(row["booked_slots"] or 0) if row else 0
+        avg_minutes_raw = row["avg_minutes"] if row else None
         capacity_slots = seat_count * max(int(room["close_slot"]) - int(room["open_slot"]), 0) * days
-        booked_slots = int(row["booked_slots"] or 0)
         items.append(
             {
                 "id": room["id"],
@@ -198,16 +317,16 @@ def _room_ranking(conn: sqlite3.Connection, date_from: date, date_to: date, room
                 "open_time": hhmm(int(room["open_slot"])),
                 "close_time": hhmm(int(room["close_slot"])),
                 "total_seats": seat_count,
-                "reservations": int(row["reservations"] or 0),
-                "completed": int(row["completed"] or 0),
-                "no_show": int(row["no_show"] or 0),
-                "cancelled": int(row["cancelled"] or 0),
-                "released": int(row["released"] or 0),
-                "checkins": int(row["checkins"] or 0),
+                "reservations": reservations,
+                "completed": completed,
+                "no_show": no_show,
+                "cancelled": cancelled,
+                "released": released,
+                "checkins": checkins,
                 "booked_slots": booked_slots,
                 "capacity_slots": capacity_slots,
                 "booking_utilization": round(booked_slots / capacity_slots * 100, 1) if capacity_slots else 0.0,
-                "avg_minutes": round(float(row["avg_minutes"]), 1) if row["avg_minutes"] is not None else 0.0,
+                "avg_minutes": round(float(avg_minutes_raw), 1) if avg_minutes_raw is not None else 0.0,
             }
         )
     return items
@@ -306,19 +425,30 @@ def _waitlist_funnel(conn: sqlite3.Connection, date_from: date, date_to: date, r
 
 def _complaint_sla(conn: sqlite3.Connection, date_from: date, date_to: date, room_id: str | None) -> dict[str, Any]:
     start_at, end_at = _timestamp_bounds(date_from, date_to)
-    base = """
+    clause = "c.created_at >= ? AND c.created_at <= ?"
+    params: list[Any] = [start_at, end_at]
+    if room_id:
+        clause += " AND COALESCE(cs.room_id, rs.room_id) = ?"
+        params.append(room_id)
+    rows = conn.execute(
+        f"""
+        SELECT c.status AS status,
+               COUNT(*) AS count,
+               SUM(CASE WHEN c.resolved_at IS NOT NULL THEN 1 ELSE 0 END) AS resolved_rows,
+               SUM(CASE WHEN c.resolved_at IS NOT NULL
+                        THEN (julianday(c.resolved_at) - julianday(c.created_at)) * 24.0
+                        ELSE 0 END) AS hours_sum,
+               SUM(CASE WHEN c.resolved_at IS NOT NULL AND c.rating IS NOT NULL
+                        THEN c.rating ELSE 0 END) AS rating_sum,
+               SUM(CASE WHEN c.resolved_at IS NOT NULL AND c.rating IS NOT NULL
+                        THEN 1 ELSE 0 END) AS rating_count
         FROM complaints c
         LEFT JOIN seats cs ON cs.id = c.seat_id
         LEFT JOIN reservations cr ON cr.id = c.reservation_id
         LEFT JOIN seats rs ON rs.id = cr.seat_id
-        WHERE c.created_at >= ? AND c.created_at <= ?
-    """
-    params: list[Any] = [start_at, end_at]
-    if room_id:
-        base += " AND COALESCE(cs.room_id, rs.room_id) = ?"
-        params.append(room_id)
-    rows = conn.execute(
-        f"SELECT c.status AS status, COUNT(*) AS count {base} GROUP BY c.status",
+        WHERE {clause}
+        GROUP BY c.status
+        """,
         params,
     ).fetchall()
     counts = {row["status"]: int(row["count"] or 0) for row in rows}
@@ -326,14 +456,10 @@ def _complaint_sla(conn: sqlite3.Connection, date_from: date, date_to: date, roo
     resolved = counts.get("resolved", 0)
     rated = counts.get("rated", 0)
     completed = resolved + rated
-    sla = conn.execute(
-        f"""
-        SELECT AVG((julianday(c.resolved_at) - julianday(c.created_at)) * 24.0) AS avg_hours,
-               AVG(c.rating) AS avg_rating
-        {base} AND c.resolved_at IS NOT NULL
-        """,
-        params,
-    ).fetchone()
+    resolved_rows = sum(int(row["resolved_rows"] or 0) for row in rows)
+    hours_sum = sum(float(row["hours_sum"] or 0.0) for row in rows)
+    rating_sum = sum(float(row["rating_sum"] or 0.0) for row in rows)
+    rating_count = sum(int(row["rating_count"] or 0) for row in rows)
     return {
         "total": total,
         "pending": counts.get("pending", 0),
@@ -341,8 +467,8 @@ def _complaint_sla(conn: sqlite3.Connection, date_from: date, date_to: date, roo
         "rated": rated,
         "completed": completed,
         "resolution_rate": _rate(completed, total),
-        "average_hours": round(float(sla["avg_hours"]), 1) if sla["avg_hours"] is not None else None,
-        "average_rating": round(float(sla["avg_rating"]), 2) if sla["avg_rating"] is not None else None,
+        "average_hours": round(hours_sum / resolved_rows, 1) if resolved_rows else None,
+        "average_rating": round(rating_sum / rating_count, 2) if rating_count else None,
     }
 
 
@@ -355,30 +481,19 @@ def build_range_summary(
 ) -> dict[str, Any]:
     """返回运营分析完整结果；权限与日期合法性由上层负责。"""
 
-    where, room_params = _reservation_where(room_id)
-    kpi_row = conn.execute(
-        f"""
-        SELECT COUNT(*) AS reservations,
-               COALESCE(SUM(CASE WHEN r.status='pending' THEN 1 ELSE 0 END), 0) AS pending,
-               COALESCE(SUM(CASE WHEN r.status='completed' THEN 1 ELSE 0 END), 0) AS completed,
-               COALESCE(SUM(CASE WHEN r.status='cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
-               COALESCE(SUM(CASE WHEN r.status='released' THEN 1 ELSE 0 END), 0) AS released,
-               COALESCE(SUM(CASE WHEN r.status='no_show' THEN 1 ELSE 0 END), 0) AS no_show,
-               COALESCE(SUM(CASE WHEN r.checked_in_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkins,
-               AVG(CASE WHEN r.status='completed' THEN (r.end_slot - r.start_slot) * 30.0 END) AS avg_minutes
-        FROM reservations r
-        JOIN seats s ON s.id = r.seat_id
-        WHERE {where}
-        """,
-        [date_from.isoformat(), date_to.isoformat(), *room_params],
-    ).fetchone()
-    reservations = int(kpi_row["reservations"] or 0)
-    pending = int(kpi_row["pending"] or 0)
-    completed = int(kpi_row["completed"] or 0)
-    cancelled = int(kpi_row["cancelled"] or 0)
-    released = int(kpi_row["released"] or 0)
-    no_show = int(kpi_row["no_show"] or 0)
-    checkins = int(kpi_row["checkins"] or 0)
+    # 一次分组查询同时得到逐日数据与主 KPI，避免对 reservations 重复扫描。
+    daily_rows = _daily_stats(conn, date_from, date_to, room_id)
+    daily = _daily_items(date_from, date_to, daily_rows)
+    reservations = sum(int(row["reservations"] or 0) for row in daily_rows)
+    pending = sum(int(row["pending"] or 0) for row in daily_rows)
+    completed = sum(int(row["completed"] or 0) for row in daily_rows)
+    cancelled = sum(int(row["cancelled"] or 0) for row in daily_rows)
+    released = sum(int(row["released"] or 0) for row in daily_rows)
+    no_show = sum(int(row["no_show"] or 0) for row in daily_rows)
+    checkins = sum(int(row["checkins"] or 0) for row in daily_rows)
+    completed_slots = sum(int(row["completed_slots"] or 0) for row in daily_rows)
+    avg_minutes = round(completed_slots * 30.0 / completed, 1) if completed else 0.0
+
     valid_reservations = max(reservations - cancelled, 0)
     checkin_base = checkins + no_show
     attendance_base = completed + no_show
@@ -409,13 +524,13 @@ def build_range_summary(
             "completion_rate": _rate(completed, attendance_base),
             "no_show_rate": _rate(no_show, attendance_base),
             "cancel_rate": _rate(cancelled, reservations),
-            "avg_minutes": round(float(kpi_row["avg_minutes"]), 1) if kpi_row["avg_minutes"] is not None else 0.0,
+            "avg_minutes": avg_minutes,
             "average_rating": ratings["average"],
             "complaint_resolution_rate": complaints["resolution_rate"],
             "waitlist_waiting": waitlist["waiting"],
             "total_seats": sum(int(room["total_seats"]) for room in rooms),
         },
-        "daily": _daily_summary(conn, date_from, date_to, room_id),
+        "daily": daily,
         "peak_hours": _peak_hours(conn, date_from, date_to, room_id),
         "rooms": rooms,
         "violations": _violation_trend(conn, date_from, date_to, room_id),

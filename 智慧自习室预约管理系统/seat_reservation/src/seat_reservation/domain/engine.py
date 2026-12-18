@@ -158,9 +158,16 @@ def _new_credential() -> str:
 
 
 class DomainEngine:
-    def __init__(self, repo: Repository, params: ParamSet | None = None) -> None:
+    def __init__(
+        self,
+        repo: Repository,
+        params: ParamSet | None = None,
+        *,
+        analytics_cache: Any | None = None,
+    ) -> None:
         self.repo = repo
         self.params = params or repo.load_params()
+        self.analytics_cache = analytics_cache
 
     # ------------------------------------------------------------------
     # 通用辅助
@@ -574,14 +581,40 @@ class DomainEngine:
             )
 
     def _resource_unavailable_error(
-        self, reservation: Reservation
+        self,
+        reservation: Reservation,
+        *,
+        lookup: tuple[
+            dict[str, Room], dict[str, Seat], dict[str, list[SeatBlock]]
+        ] | None = None,
     ) -> tuple[str, str] | None:
         """判定预约目标资源当前是否已不可用（M-04，只读，不写库）。
 
         资源停用的**入口**归 B（``update_room`` / ``update_seat``）；C 只在
         预约状态/扫描侧读取最新状态：房间关闭、座位停用/维护、或预约时段
         落在未释放封禁内，均视为不可履约，不能按用户未签到处理。
+
+        ``lookup`` 为 sweep 预加载的 (rooms, seats, active_blocks) 映射，
+        避免对每条活跃预约逐一执行 3 次 N+1 查询；为空时保持原逐条查询语义。
         """
+        if lookup is not None:
+            rooms, seats, active_blocks = lookup
+            seat = seats.get(reservation.seat_id)
+            if seat is None:
+                return ("BR-09", f"座位 {reservation.seat_id} 已不存在")
+            room = rooms.get(seat.room_id)
+            if room is None:
+                return ("FR-21", f"自习室 {seat.room_id} 已不存在")
+            if room.status != "open":
+                return ("FR-21", f"自习室 {room.name or room.id} 已停用")
+            if seat.admin_status == "disabled":
+                return ("BR-09", f"座位 {seat.id} 已停用")
+            if seat.admin_status == "maintenance" and not seat.maintenance_by_block:
+                return ("BR-09", f"座位 {seat.id} 当前维护中")
+            for block in active_blocks.get(seat.id, ()):
+                if block.start_at < reservation.end_at and block.end_at > reservation.start_at:
+                    return ("BR-09", f"座位 {seat.id} 在该时段处于维护封禁")
+            return None
         seat = self.repo.get_seat(reservation.seat_id)
         if seat is None:
             return ("BR-09", f"座位 {reservation.seat_id} 已不存在")
@@ -593,8 +626,6 @@ class DomainEngine:
         if seat.admin_status == "disabled":
             return ("BR-09", f"座位 {seat.id} 已停用")
         if seat.admin_status == "maintenance" and not seat.maintenance_by_block:
-            # 手工维护没有明确结束时间，按长期不可用处理；封禁管理的维护
-            # 只在其封禁时间窗与预约时段重叠时才取消（见下方 block 判定）。
             return ("BR-09", f"座位 {seat.id} 当前维护中")
         if self.repo.seat_block_overlaps(
             seat.id, reservation.start_at, reservation.end_at
@@ -1705,6 +1736,206 @@ class DomainEngine:
     # ------------------------------------------------------------------
     # 定时任务
     # ------------------------------------------------------------------
+    def _apply_expired_seat_blocks(self, expired_blocks: list[SeatBlock], now: datetime) -> None:
+        restored_seats: set[str] = set()
+        for block in expired_blocks:
+            if block.seat_id in restored_seats:
+                continue
+            restored_seats.add(block.seat_id)
+            seat = self.repo.get_seat(block.seat_id)
+            if seat is None:  # pragma: no cover - 外键保证存在
+                continue
+            remaining = self.repo.active_seat_blocks(seat.id)
+            target_status, target_marker = resource_rules.seat_state_after_blocks_closed(
+                seat, remaining
+            )
+            if (target_status, target_marker) == (
+                seat.admin_status,
+                seat.maintenance_by_block,
+            ):
+                continue
+            before = {
+                "seat_status": seat.admin_status,
+                "maintenance_by_block": seat.maintenance_by_block,
+            }
+            seat.admin_status, seat.maintenance_by_block = target_status, target_marker
+            self.repo.save_seat(seat)
+            self._audit(
+                None,
+                "seat_block_expired",
+                "seat",
+                seat.id,
+                before=before,
+                after={
+                    "seat_status": seat.admin_status,
+                    "maintenance_by_block": seat.maintenance_by_block,
+                    "expired_blocks": [
+                        item.id for item in expired_blocks if item.seat_id == seat.id
+                    ],
+                },
+                now=now,
+            )
+
+    def _batch_reservations(self, reservation_ids: list[str]) -> dict[str, Reservation]:
+        return {item.id: item for item in self.repo.get_reservations_by_ids(reservation_ids)}
+
+    def sweep_resource_unavailable_batch(
+        self,
+        reservation_ids: list[str],
+        now: datetime,
+        *,
+        lookup: tuple[dict[str, Room], dict[str, Seat], dict[str, list[SeatBlock]]] | None = None,
+    ) -> int:
+        by_id = self._batch_reservations(reservation_ids)
+        if lookup is None:
+            lookup = self.repo.sweep_lookup(
+                seat_ids=[
+                    item.seat_id
+                    for item in by_id.values()
+                    if item.status in OCCUPYING_STATUSES
+                ]
+            )
+        count = 0
+        for reservation_id in reservation_ids:
+            reservation = by_id.get(reservation_id)
+            if reservation is None or reservation.status not in OCCUPYING_STATUSES:
+                continue
+            resource_error = self._resource_unavailable_error(reservation, lookup=lookup)
+            if resource_error is None:
+                continue
+            if self._cancel_resource_unavailable(reservation, resource_error[1], now):
+                count += 1
+        return count
+
+    def sweep_due_pending_batch(
+        self,
+        reservation_ids: list[str],
+        now: datetime,
+        *,
+        lookup: tuple[dict[str, Room], dict[str, Seat], dict[str, list[SeatBlock]]] | None = None,
+    ) -> int:
+        by_id = self._batch_reservations(reservation_ids)
+        if lookup is None:
+            lookup = self.repo.sweep_lookup(
+                seat_ids=[
+                    item.seat_id
+                    for item in by_id.values()
+                    if item.status == ReservationStatus.PENDING.value
+                ]
+            )
+        count = 0
+        for reservation_id in reservation_ids:
+            reservation = by_id.get(reservation_id)
+            if reservation is None or reservation.status != ReservationStatus.PENDING.value:
+                continue
+            if self._resource_unavailable_error(reservation, lookup=lookup) is not None:
+                continue
+            self._record_violation(
+                reservation,
+                ViolationType.NO_SHOW.value,
+                now,
+                note="定时任务：超过签到窗口未签到",
+            )
+            self._release_reservation(
+                reservation,
+                ReservationStatus.NO_SHOW.value,
+                EndReason.NO_SHOW.value,
+                now,
+            )
+            count += 1
+        return count
+
+    def sweep_due_away_batch(self, reservation_ids: list[str], now: datetime) -> int:
+        by_id = self._batch_reservations(reservation_ids)
+        count = 0
+        for reservation_id in reservation_ids:
+            reservation = by_id.get(reservation_id)
+            if reservation is None or reservation.status != ReservationStatus.AWAY.value:
+                continue
+            self._record_violation(
+                reservation,
+                ViolationType.AWAY_TIMEOUT.value,
+                now,
+                note="定时任务：暂离超过保留期",
+            )
+            self._release_reservation(
+                reservation,
+                ReservationStatus.RELEASED.value,
+                EndReason.AWAY_TIMEOUT.value,
+                now,
+            )
+            count += 1
+        return count
+
+    def sweep_due_in_use_batch(self, reservation_ids: list[str], now: datetime) -> int:
+        by_id = self._batch_reservations(reservation_ids)
+        count = 0
+        for reservation_id in reservation_ids:
+            reservation = by_id.get(reservation_id)
+            if reservation is None or reservation.status not in {
+                ReservationStatus.IN_USE.value,
+                ReservationStatus.AWAY.value,
+            }:
+                continue
+            self._record_violation(
+                reservation,
+                ViolationType.LATE_CHECKOUT.value,
+                now,
+                note="定时任务：超过预约结束时间未签退",
+            )
+            self._release_reservation(
+                reservation,
+                ReservationStatus.COMPLETED.value,
+                EndReason.TIMEOUT_CHECKOUT.value,
+                now,
+            )
+            count += 1
+        return count
+
+    def sweep_due_waitlist_batch(self, entry_ids: list[str], now: datetime) -> int:
+        count = 0
+        for entry in self.repo.get_waitlists_by_ids(entry_ids):
+            if entry.status != WaitlistStatus.NOTIFIED.value:
+                continue
+            entry.status = WaitlistStatus.EXPIRED.value
+            entry.defer_count += 1
+            self.repo.update_waitlist(entry)
+            self._offer_waitlist(entry.seat_id, entry.day, entry.start_slot, entry.end_slot, now)
+            count += 1
+        return count
+
+    def sweep_expire_seat_blocks_batch(self, block_ids: list[str], now: datetime) -> int:
+        closed: list[SeatBlock] = []
+        for block in self.repo.get_seat_blocks_by_ids(block_ids):
+            if block.released_at is not None or block.end_at > now:
+                continue
+            self.repo.close_seat_block(block.id, now)
+            block.released_at = now
+            closed.append(block)
+        if closed:
+            self._apply_expired_seat_blocks(closed, now)
+        return len(closed)
+
+    def send_reminders_batch(self, reservation_ids: list[str], now: datetime) -> int:
+        by_id = self._batch_reservations(reservation_ids)
+        count = 0
+        for reservation_id in reservation_ids:
+            reservation = by_id.get(reservation_id)
+            if reservation is None or reservation.status != ReservationStatus.PENDING.value:
+                continue
+            key = f"reminder:{reservation.id}"
+            if self.repo.has_notification(reservation.user_id, key):
+                continue
+            self._notify(
+                reservation.user_id,
+                NotificationType.CHECKIN_REMINDER.value,
+                f"提醒：您预约的 {reservation.seat_id} 将于 {reservation.start_time} 开始，请及时签到。",
+                now,
+                dedupe_key=key,
+            )
+            count += 1
+        return count
+
     @implements("BR-04", "BR-05", "BR-06", "BR-08", "BR-09", "BR-16", "NFR-02", "ST-02", "ST-07", "ST-09")
     def run_timeout_sweep(self, now: datetime) -> dict[str, int]:
         summary = {
@@ -1719,10 +1950,11 @@ class DomainEngine:
         # M-04：先处理“资源已不可用”的预约，再判 no_show。房间关闭/座位停用
         # 后用户即使想签到也无法履约，不能按未签到扣信用；统一 cancelled +
         # resource_unavailable，重复扫描不再处理。
+        lookup = self.repo.sweep_lookup()
         for reservation in self.repo.list_active_reservations():
             if reservation.status not in OCCUPYING_STATUSES:
                 continue
-            resource_error = self._resource_unavailable_error(reservation)
+            resource_error = self._resource_unavailable_error(reservation, lookup=lookup)
             if resource_error is None:
                 continue
             if self._cancel_resource_unavailable(
@@ -1734,7 +1966,7 @@ class DomainEngine:
             if reservation.status != ReservationStatus.PENDING.value:
                 continue
             # 防御性复核：同一事务内资源状态被并发改写时，仍不得误判 no_show。
-            if self._resource_unavailable_error(reservation) is not None:
+            if self._resource_unavailable_error(reservation, lookup=lookup) is not None:
                 continue
             self._record_violation(
                 reservation,
@@ -1799,44 +2031,7 @@ class DomainEngine:
         # 封禁到期：关闭记录，并且只在“维护状态由封禁流程设置”时才恢复座位。
         # 手工维护、停用（disabled）座位一律保持原状态，避免误恢复。
         expired_blocks = self.repo.expire_seat_blocks(now)
-        restored_seats: set[str] = set()
-        for block in expired_blocks:
-            if block.seat_id in restored_seats:
-                continue
-            restored_seats.add(block.seat_id)
-            seat = self.repo.get_seat(block.seat_id)
-            if seat is None:  # pragma: no cover - 外键保证存在
-                continue
-            remaining = self.repo.active_seat_blocks(seat.id)
-            target_status, target_marker = resource_rules.seat_state_after_blocks_closed(
-                seat, remaining
-            )
-            if (target_status, target_marker) == (
-                seat.admin_status,
-                seat.maintenance_by_block,
-            ):
-                continue
-            before = {
-                "seat_status": seat.admin_status,
-                "maintenance_by_block": seat.maintenance_by_block,
-            }
-            seat.admin_status, seat.maintenance_by_block = target_status, target_marker
-            self.repo.save_seat(seat)
-            self._audit(
-                None,
-                "seat_block_expired",
-                "seat",
-                seat.id,
-                before=before,
-                after={
-                    "seat_status": seat.admin_status,
-                    "maintenance_by_block": seat.maintenance_by_block,
-                    "expired_blocks": [
-                        item.id for item in expired_blocks if item.seat_id == seat.id
-                    ],
-                },
-                now=now,
-            )
+        self._apply_expired_seat_blocks(expired_blocks, now)
         summary["seat_blocks_expired"] = len(expired_blocks)
 
         summary["reminders"] = self.send_reminders(now)
@@ -3593,12 +3788,19 @@ class DomainEngine:
         room_id = room_id.strip() if room_id else None
         if room_id and self.repo.get_room(room_id) is None:
             raise NotFound(f"自习室 {room_id} 不存在")
+        cache_key = (resolved_from.isoformat(), resolved_to.isoformat(), room_id)
+        if self.analytics_cache is not None:
+            cached = self.analytics_cache.get(cache_key, None)
+            if cached is not None:
+                return cached
         data = self.repo.analytics_range(
             date_from=resolved_from,
             date_to=resolved_to,
             room_id=room_id,
         )
         data["generated_at"] = fmt_datetime(now)
+        if self.analytics_cache is not None:
+            self.analytics_cache.set(cache_key, data)
         return data
 
     def export_rows(
@@ -3648,3 +3850,130 @@ class DomainEngine:
 
     def param_snapshot_json(self) -> str:
         return json.dumps(self.params.snapshot(), ensure_ascii=False, sort_keys=True)
+
+def _chunks(items: list[str], size: int):
+    step = max(1, int(size))
+    for index in range(0, len(items), step):
+        yield items[index : index + step]
+
+
+def run_timeout_sweep_batched(db: Any, now: datetime, *, batch_size: int = 50) -> dict[str, int]:
+    """分批短事务版超时扫描（调度器 / CLI sweep 使用）。
+
+    * 严格保持 M-04 顺序：先资源不可用免罚释放，再判 no_show / away_timeout /
+      late_checkout，最后候补过期、封禁到期与提醒。
+    * 每批独立的 ``BEGIN IMMEDIATE`` 事务，批内重查预约/候补/封禁当前状态并
+      重新加载 rooms/seats/active_blocks 映射，重复扫描幂等。
+    * 单批内使用预加载映射消除逐条 N+1 查询，缩短单次持锁时间。
+    """
+    from ..storage.repository import SqliteRepository
+
+    summary = {
+        "no_show": 0,
+        "away_timeout": 0,
+        "late_checkout": 0,
+        "waitlist_expired": 0,
+        "seat_blocks_expired": 0,
+        "resource_unavailable": 0,
+        "reminders": 0,
+    }
+    size = max(1, int(batch_size))
+
+    def read_candidates(fetch):
+        with db.read() as conn:
+            return fetch(SqliteRepository(conn))
+
+    def run_phase(candidate_ids: list[str], phase) -> None:
+        for batch in _chunks(candidate_ids, size):
+            with db.transaction() as conn:
+                repo = SqliteRepository(conn)
+                engine = DomainEngine(repo, repo.load_params())
+                phase(engine, repo, batch)
+
+    def resource_unavailable_candidates(repo):
+        # 只读预筛：先用一次预加载映射找出“资源不可用”的候选，避免对大量
+        # 正常活跃预约逐一占用写事务；真正取消前仍会在批内重查状态与资源。
+        lookup = repo.sweep_lookup()
+        probe = DomainEngine(repo, repo.load_params())
+        candidates: list[str] = []
+        for item in repo.list_active_reservations():
+            if item.status not in OCCUPYING_STATUSES:
+                continue
+            if probe._resource_unavailable_error(item, lookup=lookup) is not None:
+                candidates.append(item.id)
+        return candidates
+
+    active_ids = read_candidates(resource_unavailable_candidates)
+    run_phase(
+        active_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "resource_unavailable",
+            summary["resource_unavailable"]
+            + engine.sweep_resource_unavailable_batch(batch, now),
+        ),
+    )
+
+    pending_ids = read_candidates(lambda repo: [item.id for item in repo.list_due_pending(now)])
+    run_phase(
+        pending_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "no_show",
+            summary["no_show"]
+            + engine.sweep_due_pending_batch(batch, now),
+        ),
+    )
+
+    away_ids = read_candidates(lambda repo: [item.id for item in repo.list_due_away(now)])
+    run_phase(
+        away_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "away_timeout",
+            summary["away_timeout"] + engine.sweep_due_away_batch(batch, now),
+        ),
+    )
+
+    in_use_ids = read_candidates(lambda repo: [item.id for item in repo.list_due_in_use(now)])
+    run_phase(
+        in_use_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "late_checkout",
+            summary["late_checkout"] + engine.sweep_due_in_use_batch(batch, now),
+        ),
+    )
+
+    waitlist_ids = read_candidates(lambda repo: [item.id for item in repo.due_waitlist(now)])
+    run_phase(
+        waitlist_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "waitlist_expired",
+            summary["waitlist_expired"] + engine.sweep_due_waitlist_batch(batch, now),
+        ),
+    )
+
+    block_ids = read_candidates(lambda repo: repo.list_due_seat_block_ids(now))
+    run_phase(
+        block_ids,
+        lambda engine, repo, batch: summary.__setitem__(
+            "seat_blocks_expired",
+            summary["seat_blocks_expired"] + engine.sweep_expire_seat_blocks_batch(batch, now),
+        ),
+    )
+
+    def reminder_ids(repo):
+        params = repo.load_params()
+        return [
+            item.id
+            for item in repo.list_due_reminders(
+                now, params.int("reminder.before_minutes")
+            )
+        ]
+
+    reminder_candidates = read_candidates(reminder_ids)
+    run_phase(
+        reminder_candidates,
+        lambda engine, repo, batch: summary.__setitem__(
+            "reminders",
+            summary["reminders"] + engine.send_reminders_batch(batch, now),
+        ),
+    )
+    return summary

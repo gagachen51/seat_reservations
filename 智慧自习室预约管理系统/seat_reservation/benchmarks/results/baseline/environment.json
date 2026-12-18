@@ -1,0 +1,20 @@
+{
+  "captured_at": "2026-12-17T14:32:43",
+  "os": "Windows-11-10.0.26300-SP0",
+  "os_version": "10.0.26300",
+  "machine": "AMD64",
+  "cpu": "Intel(R) Core(TM) i9-14900HX",
+  "logical_cpus": 32,
+  "memory_total_bytes": 34141495296,
+  "memory_total_gib": 31.8,
+  "memory_available_bytes": 19424436224,
+  "python": "3.12.16",
+  "python_executable": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe",
+  "sqlite": "3.55.0",
+  "fastapi": "0.115.6",
+  "uvicorn": "0.34.0",
+  "pydantic": "2.10.4",
+  "httpx": "0.28.1",
+  "app_version": "3.1.0",
+  "anyio_default_thread_limiter_tokens": 40
+}

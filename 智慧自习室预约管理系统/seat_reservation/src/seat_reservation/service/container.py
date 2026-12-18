@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import secrets
-from contextlib import contextmanager
+import threading
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from typing import Any, Iterator
 
@@ -12,6 +14,7 @@ from ..domain.engine import DomainEngine
 from ..domain.params import ParamSet
 from ..logging_setup import get_logger
 from ..security import QR_SECRET_KEY
+from ..storage.analytics_queries import TTLCache
 from ..storage.database import Database
 from ..storage.repository import SqliteRepository
 from ..storage.seed import (
@@ -26,11 +29,44 @@ from .scheduler import Scheduler
 logger = get_logger(__name__)
 
 
+class AsyncWriteGate:
+    """进程内异步串行写门闸。
+
+    高并发写请求在事件循环上排队，只放一个请求进入同步线程池执行
+    ``BEGIN IMMEDIATE``，避免等待写锁的同步依赖占满 AnyIO 默认线程池并
+    让持锁请求拿不到线程。仍保留 SQLite ``BEGIN IMMEDIATE`` 应对外部进程、
+    后台线程与跨进程写入。锁按当前运行事件循环惰性绑定，兼容测试中不同
+    TestClient/事件循环复用同一 AppContext；未加锁时切换事件循环会重建锁。
+    """
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._lock: asyncio.Lock | None = None
+
+    def _lock_for_current_loop(self) -> asyncio.Lock:
+        loop = asyncio.get_running_loop()
+        with self._guard:
+            if self._lock is None or self._loop is not loop:
+                self._lock = asyncio.Lock()
+                self._loop = loop
+            return self._lock
+
+    @asynccontextmanager
+    async def hold(self):
+        lock = self._lock_for_current_loop()
+        async with lock:
+            yield
+
+
 class AppContext:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.db = Database(settings.db_path)
         self.auth = AuthService(self.db, settings)
+        self.write_gate = AsyncWriteGate()
+        ttl = int(settings.analytics_cache_ttl_seconds)
+        self.analytics_cache = TTLCache(max_size=128, ttl_seconds=ttl) if ttl > 0 else None
         self.started_at = datetime.now()
         self.scheduler: Scheduler | None = None
         if settings.scheduler_enabled:
@@ -62,9 +98,28 @@ class AppContext:
 
     @contextmanager
     def engine(self, *, write: bool = True) -> Iterator[DomainEngine]:
-        with self.db.transaction(write=write) as conn:
-            repo = SqliteRepository(conn)
-            yield DomainEngine(repo, repo.load_params())
+        try:
+            with self.db.transaction(write=write) as conn:
+                repo = SqliteRepository(conn)
+                yield DomainEngine(repo, repo.load_params(), analytics_cache=self.analytics_cache)
+        finally:
+            if write and self.analytics_cache is not None:
+                self.analytics_cache.clear()
+
+    @contextmanager
+    def engine_on_connection(
+        self, conn, *, write: bool = True
+    ) -> Iterator[DomainEngine]:
+        """在已创建的连接上开启引擎事务（HTTP 写门闸只覆盖事务本身）。"""
+        try:
+            with self.db.transaction_on(conn, write=write) as active:
+                repo = SqliteRepository(active)
+                yield DomainEngine(
+                    repo, repo.load_params(), analytics_cache=self.analytics_cache
+                )
+        finally:
+            if write and self.analytics_cache is not None:
+                self.analytics_cache.clear()
 
     def params(self) -> ParamSet:
         with self.db.read() as conn:
@@ -139,7 +194,7 @@ class AppContext:
             "env": health["env"],
             "demo_mode": health["demo"],
             "demo_data": self.demo_data_loaded(),
-            "db": {**db, "users": user_count},
+            "db": {**db, "users": user_count, "lock_metrics": self.db.metrics_snapshot()},
             "uptime_seconds": health["uptime_seconds"],
             "scheduler": scheduler,
         }

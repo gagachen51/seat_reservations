@@ -1,0 +1,38 @@
+{
+  "label": "baseline",
+  "generated_at": "2026-12-17T15:37:31",
+  "dataset_seed": 20261216,
+  "export_csv": {
+    "label": "baseline",
+    "status": 200,
+    "latency_ms": 986.299,
+    "bytes": 1089547,
+    "data_rows": 10000,
+    "export_range": {
+      "date_from": "2026-10-26",
+      "date_to": "2026-11-20",
+      "rows": 10000
+    },
+    "lock_metrics_available": false,
+    "lock_metrics_delta": null,
+    "server_url_port": 59887
+  },
+  "run_timeout_sweep": {
+    "label": "baseline",
+    "returncode": 0,
+    "duration_ms": 781.168,
+    "summary": {
+      "no_show": 20,
+      "away_timeout": 0,
+      "late_checkout": 0,
+      "waitlist_expired": 176,
+      "seat_blocks_expired": 0,
+      "resource_unavailable": 0,
+      "reminders": 0
+    },
+    "stdout": "{\"no_show\": 20, \"away_timeout\": 0, \"late_checkout\": 0, \"waitlist_expired\": 176, \"seat_blocks_expired\": 0, \"resource_unavailable\": 0, \"reminders\": 0}\n",
+    "stderr": "",
+    "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_baseline_wt\\run.py --db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_baseline_wt\\data3\\work_single\\single_sweep_baseline.db sweep"
+  },
+  "work_dir": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_baseline_wt\\data3\\work_single"
+}

@@ -1,0 +1,961 @@
+{
+  "scenario": "D_analytics_reads",
+  "description": "Concurrent GET /api/admin/analytics over 7/30/90 day windows, distinct admin sessions, real HTTP service",
+  "generated_at": "2026-12-17T14:45:56",
+  "dataset_seed": 20261216,
+  "dataset_generated_at": "2026-12-17 14:32:43",
+  "warmups": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:42:39",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 0.5099,
+      "qps": 19.613,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 196.965,
+        "p50_ms": 201.642,
+        "p95_ms": 224.058,
+        "p99_ms": 224.058,
+        "max_ms": 224.058,
+        "mean_ms": 205.195,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 58681,
+      "warmup_concurrency": 5
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:42:52",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 1.1315,
+      "qps": 8.838,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 500.763,
+        "p50_ms": 521.051,
+        "p95_ms": 536.047,
+        "p99_ms": 536.047,
+        "max_ms": 536.047,
+        "mean_ms": 519.433,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59040,
+      "warmup_concurrency": 5
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:43:11",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 2.8734,
+      "qps": 3.48,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 1350.361,
+        "p50_ms": 1380.3,
+        "p95_ms": 1426.829,
+        "p99_ms": 1426.829,
+        "max_ms": 1426.829,
+        "mean_ms": 1387.414,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59404,
+      "warmup_concurrency": 5
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:43:42",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 0.3851,
+      "qps": 25.965,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 137.201,
+        "p50_ms": 149.56,
+        "p95_ms": 162.173,
+        "p99_ms": 162.173,
+        "max_ms": 162.173,
+        "mean_ms": 150.146,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 52403,
+      "warmup_concurrency": 5
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:44:00",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 1.0007,
+      "qps": 9.993,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 439.931,
+        "p50_ms": 455.25,
+        "p95_ms": 480.825,
+        "p99_ms": 480.825,
+        "max_ms": 480.825,
+        "mean_ms": 460.471,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 53173,
+      "warmup_concurrency": 5
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "warmup",
+      "round": 0,
+      "warmup": true,
+      "started_at": "2026-12-17T14:44:37",
+      "requests_per_worker": 2,
+      "requests": 10,
+      "wall_seconds": 2.5375,
+      "qps": 3.941,
+      "status_distribution": {
+        "200": 10
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 10,
+        "min_ms": 1085.662,
+        "p50_ms": 1136.894,
+        "p95_ms": 1318.75,
+        "p99_ms": 1318.75,
+        "max_ms": 1318.75,
+        "mean_ms": 1209.389,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 61568,
+      "warmup_concurrency": 5
+    }
+  ],
+  "rounds": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:42:42",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 1.2779,
+      "qps": 23.477,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 175.244,
+        "p50_ms": 200.413,
+        "p95_ms": 217.988,
+        "p99_ms": 222.794,
+        "max_ms": 222.794,
+        "mean_ms": 197.727,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 58739
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:42:45",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 1.3074,
+      "qps": 22.947,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 173.048,
+        "p50_ms": 197.4,
+        "p95_ms": 218.526,
+        "p99_ms": 221.457,
+        "max_ms": 221.457,
+        "mean_ms": 198.792,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 58839
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:42:49",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 1.326,
+      "qps": 22.624,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 167.864,
+        "p50_ms": 202.87,
+        "p95_ms": 220.092,
+        "p99_ms": 224.205,
+        "max_ms": 224.205,
+        "mean_ms": 198.461,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 58941
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:42:57",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 3.1514,
+      "qps": 9.52,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 428.109,
+        "p50_ms": 500.448,
+        "p95_ms": 549.394,
+        "p99_ms": 551.741,
+        "max_ms": 551.741,
+        "mean_ms": 501.077,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59100
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:02",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 3.1477,
+      "qps": 9.531,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 474.901,
+        "p50_ms": 508.251,
+        "p95_ms": 549.197,
+        "p99_ms": 550.366,
+        "max_ms": 550.366,
+        "mean_ms": 508.407,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59203
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:07",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 3.1801,
+      "qps": 9.434,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 447.985,
+        "p50_ms": 518.924,
+        "p95_ms": 532.764,
+        "p99_ms": 542.843,
+        "max_ms": 542.843,
+        "mean_ms": 508.501,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59305
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:21",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 8.1067,
+      "qps": 3.701,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 1146.359,
+        "p50_ms": 1351.229,
+        "p95_ms": 1418.813,
+        "p99_ms": 1421.103,
+        "max_ms": 1421.103,
+        "mean_ms": 1323.23,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59468
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:31",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 8.3235,
+      "qps": 3.604,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 1221.638,
+        "p50_ms": 1348.081,
+        "p95_ms": 1480.465,
+        "p99_ms": 1488.655,
+        "max_ms": 1488.655,
+        "mean_ms": 1354.308,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 59581
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:41",
+      "requests_per_worker": 6,
+      "requests": 30,
+      "wall_seconds": 7.5291,
+      "qps": 3.985,
+      "status_distribution": {
+        "200": 30
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 30,
+        "min_ms": 1010.533,
+        "p50_ms": 1154.845,
+        "p95_ms": 1501.99,
+        "p99_ms": 1507.199,
+        "max_ms": 1507.199,
+        "mean_ms": 1225.571,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 57191
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:47",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 3.4358,
+      "qps": 26.195,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 428.695,
+        "p50_ms": 517.593,
+        "p95_ms": 645.495,
+        "p99_ms": 666.457,
+        "max_ms": 666.457,
+        "mean_ms": 539.541,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 52459
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:52",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 3.2599,
+      "qps": 27.608,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 388.663,
+        "p50_ms": 516.022,
+        "p95_ms": 585.875,
+        "p99_ms": 606.687,
+        "max_ms": 606.687,
+        "mean_ms": 510.702,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 52697
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "date_from": "2026-12-11",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:43:57",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 3.4317,
+      "qps": 26.226,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 439.53,
+        "p50_ms": 520.45,
+        "p95_ms": 644.356,
+        "p99_ms": 661.657,
+        "max_ms": 661.657,
+        "mean_ms": 532.843,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 52933
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:44:11",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 8.9972,
+      "qps": 10.003,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 1276.296,
+        "p50_ms": 1422.137,
+        "p95_ms": 1718.307,
+        "p99_ms": 1731.031,
+        "max_ms": 1731.031,
+        "mean_ms": 1443.818,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 60843
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:44:21",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 9.0082,
+      "qps": 9.991,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 1265.803,
+        "p50_ms": 1457.844,
+        "p95_ms": 1609.145,
+        "p99_ms": 1637.03,
+        "max_ms": 1637.03,
+        "mean_ms": 1445.242,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 61083
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "date_from": "2026-11-18",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:44:32",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 9.4196,
+      "qps": 9.555,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 1324.374,
+        "p50_ms": 1526.968,
+        "p95_ms": 1624.557,
+        "p99_ms": 1668.064,
+        "max_ms": 1668.064,
+        "mean_ms": 1520.309,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 61328
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 1,
+      "warmup": false,
+      "started_at": "2026-12-17T14:45:02",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 23.5802,
+      "qps": 3.817,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 2044.52,
+        "p50_ms": 3922.318,
+        "p95_ms": 4366.506,
+        "p99_ms": 4385.461,
+        "max_ms": 4385.461,
+        "mean_ms": 3800.105,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 58600
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 2,
+      "warmup": false,
+      "started_at": "2026-12-17T14:45:30",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 25.576,
+      "qps": 3.519,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 3121.351,
+        "p50_ms": 4242.678,
+        "p95_ms": 4819.678,
+        "p99_ms": 4889.358,
+        "max_ms": 4889.358,
+        "mean_ms": 4152.084,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 61937
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "date_from": "2026-09-19",
+      "date_to": "2026-12-17",
+      "tag": "formal",
+      "round": 3,
+      "warmup": false,
+      "started_at": "2026-12-17T14:45:56",
+      "requests_per_worker": 6,
+      "requests": 90,
+      "wall_seconds": 24.999,
+      "qps": 3.6,
+      "status_distribution": {
+        "200": 90
+      },
+      "error_code_distribution": {},
+      "latency": {
+        "count": 90,
+        "min_ms": 2480.751,
+        "p50_ms": 4149.543,
+        "p95_ms": 4504.877,
+        "p99_ms": 4542.45,
+        "max_ms": 4542.45,
+        "mean_ms": 4018.351,
+        "percentile_method": "nearest-rank"
+      },
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "server_url_port": 62928
+    }
+  ],
+  "medians": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 22.947,
+      "p50_ms_median": 200.413,
+      "p95_ms_median": 218.526,
+      "p99_ms_median": 222.794,
+      "max_ms_median": 222.794,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 9.52,
+      "p50_ms_median": 508.251,
+      "p95_ms_median": 549.197,
+      "p99_ms_median": 550.366,
+      "max_ms_median": 550.366,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 3.701,
+      "p50_ms_median": 1348.081,
+      "p95_ms_median": 1480.465,
+      "p99_ms_median": 1488.655,
+      "max_ms_median": 1488.655,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 7,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 26.226,
+      "p50_ms_median": 517.593,
+      "p95_ms_median": 644.356,
+      "p99_ms_median": 661.657,
+      "max_ms_median": 661.657,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 30,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 9.991,
+      "p50_ms_median": 1457.844,
+      "p95_ms_median": 1624.557,
+      "p99_ms_median": 1668.064,
+      "max_ms_median": 1668.064,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 3.6,
+      "p50_ms_median": 4149.543,
+      "p95_ms_median": 4504.877,
+      "p99_ms_median": 4542.45,
+      "max_ms_median": 4542.45,
+      "http_5xx_median": 0.0
+    }
+  ]
+}
