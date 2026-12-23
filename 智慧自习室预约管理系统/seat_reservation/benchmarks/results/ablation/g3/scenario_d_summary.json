@@ -1,0 +1,30 @@
+{
+  "medians": [
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 5,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 30.0,
+      "qps_median": 6.79,
+      "p50_ms_median": 683.261,
+      "p95_ms_median": 986.357,
+      "p99_ms_median": 989.755,
+      "max_ms_median": 989.755,
+      "http_5xx_median": 0.0
+    },
+    {
+      "scenario": "D_analytics_reads",
+      "concurrency": 15,
+      "window_days": 90,
+      "rounds": 3,
+      "requests_median": 90.0,
+      "qps_median": 6.161,
+      "p50_ms_median": 2403.954,
+      "p95_ms_median": 2920.767,
+      "p99_ms_median": 2933.349,
+      "max_ms_median": 2933.349,
+      "http_5xx_median": 0.0
+    }
+  ]
+}

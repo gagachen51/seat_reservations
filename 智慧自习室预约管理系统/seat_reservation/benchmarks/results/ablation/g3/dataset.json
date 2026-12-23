@@ -1,0 +1,1582 @@
+{
+  "seed": 20261216,
+  "generated_at": "2026-12-19 10:41:48",
+  "db_path_temp": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_929t81ce\\benchmark_base.db",
+  "db_size_bytes": 32514048,
+  "migrations_applied": [
+    1,
+    2,
+    4,
+    5,
+    6
+  ],
+  "schema_version": 6,
+  "journal_mode": "wal",
+  "integrity_check": "ok",
+  "foreign_key_issues": 0,
+  "requested": {
+    "students": 5000,
+    "teachers": 20,
+    "room_admins": 4,
+    "sys_admins": 2,
+    "rooms": 20,
+    "seats_per_room": 50,
+    "reservations": 50000,
+    "days": 120
+  },
+  "allocation": {
+    "historical_days": 120,
+    "historical_reservations": 46000,
+    "today_active": 1000,
+    "checkin_pending": 300,
+    "due_pending": 20,
+    "future_pending": 2680
+  },
+  "counts": {
+    "users": 5026,
+    "rooms": 20,
+    "seats": 1000,
+    "reservations": 50000,
+    "reservation_slots": 8000,
+    "violations": 1500,
+    "credit_logs": 3000,
+    "waitlist": 2000,
+    "complaints": 600,
+    "reviews": 4000,
+    "audit_logs": 10000,
+    "sessions": 5020,
+    "system_params": 34,
+    "sequences": 132,
+    "schema_migrations": 5
+  },
+  "dates": {
+    "today": "2026-12-19",
+    "historical_from": "2026-08-21",
+    "bench_day": "2026-12-22",
+    "bench_day_alt": "2026-12-23",
+    "future_seeded_offsets": [
+      1,
+      2,
+      5,
+      6
+    ]
+  },
+  "checkin_targets": [
+    {
+      "reservation_id": "R20261219-1001",
+      "user_id": "BS01000",
+      "seat_id": "R01-S001"
+    },
+    {
+      "reservation_id": "R20261219-1002",
+      "user_id": "BS01001",
+      "seat_id": "R01-S002"
+    },
+    {
+      "reservation_id": "R20261219-1003",
+      "user_id": "BS01002",
+      "seat_id": "R01-S003"
+    },
+    {
+      "reservation_id": "R20261219-1004",
+      "user_id": "BS01003",
+      "seat_id": "R01-S004"
+    },
+    {
+      "reservation_id": "R20261219-1005",
+      "user_id": "BS01004",
+      "seat_id": "R01-S005"
+    },
+    {
+      "reservation_id": "R20261219-1006",
+      "user_id": "BS01005",
+      "seat_id": "R01-S006"
+    },
+    {
+      "reservation_id": "R20261219-1007",
+      "user_id": "BS01006",
+      "seat_id": "R01-S007"
+    },
+    {
+      "reservation_id": "R20261219-1008",
+      "user_id": "BS01007",
+      "seat_id": "R01-S008"
+    },
+    {
+      "reservation_id": "R20261219-1009",
+      "user_id": "BS01008",
+      "seat_id": "R01-S009"
+    },
+    {
+      "reservation_id": "R20261219-1010",
+      "user_id": "BS01009",
+      "seat_id": "R01-S010"
+    },
+    {
+      "reservation_id": "R20261219-1011",
+      "user_id": "BS01010",
+      "seat_id": "R01-S011"
+    },
+    {
+      "reservation_id": "R20261219-1012",
+      "user_id": "BS01011",
+      "seat_id": "R01-S012"
+    },
+    {
+      "reservation_id": "R20261219-1013",
+      "user_id": "BS01012",
+      "seat_id": "R01-S013"
+    },
+    {
+      "reservation_id": "R20261219-1014",
+      "user_id": "BS01013",
+      "seat_id": "R01-S014"
+    },
+    {
+      "reservation_id": "R20261219-1015",
+      "user_id": "BS01014",
+      "seat_id": "R01-S015"
+    },
+    {
+      "reservation_id": "R20261219-1016",
+      "user_id": "BS01015",
+      "seat_id": "R01-S016"
+    },
+    {
+      "reservation_id": "R20261219-1017",
+      "user_id": "BS01016",
+      "seat_id": "R01-S017"
+    },
+    {
+      "reservation_id": "R20261219-1018",
+      "user_id": "BS01017",
+      "seat_id": "R01-S018"
+    },
+    {
+      "reservation_id": "R20261219-1019",
+      "user_id": "BS01018",
+      "seat_id": "R01-S019"
+    },
+    {
+      "reservation_id": "R20261219-1020",
+      "user_id": "BS01019",
+      "seat_id": "R01-S020"
+    },
+    {
+      "reservation_id": "R20261219-1021",
+      "user_id": "BS01020",
+      "seat_id": "R01-S021"
+    },
+    {
+      "reservation_id": "R20261219-1022",
+      "user_id": "BS01021",
+      "seat_id": "R01-S022"
+    },
+    {
+      "reservation_id": "R20261219-1023",
+      "user_id": "BS01022",
+      "seat_id": "R01-S023"
+    },
+    {
+      "reservation_id": "R20261219-1024",
+      "user_id": "BS01023",
+      "seat_id": "R01-S024"
+    },
+    {
+      "reservation_id": "R20261219-1025",
+      "user_id": "BS01024",
+      "seat_id": "R01-S025"
+    },
+    {
+      "reservation_id": "R20261219-1026",
+      "user_id": "BS01025",
+      "seat_id": "R01-S026"
+    },
+    {
+      "reservation_id": "R20261219-1027",
+      "user_id": "BS01026",
+      "seat_id": "R01-S027"
+    },
+    {
+      "reservation_id": "R20261219-1028",
+      "user_id": "BS01027",
+      "seat_id": "R01-S028"
+    },
+    {
+      "reservation_id": "R20261219-1029",
+      "user_id": "BS01028",
+      "seat_id": "R01-S029"
+    },
+    {
+      "reservation_id": "R20261219-1030",
+      "user_id": "BS01029",
+      "seat_id": "R01-S030"
+    },
+    {
+      "reservation_id": "R20261219-1031",
+      "user_id": "BS01030",
+      "seat_id": "R01-S031"
+    },
+    {
+      "reservation_id": "R20261219-1032",
+      "user_id": "BS01031",
+      "seat_id": "R01-S032"
+    },
+    {
+      "reservation_id": "R20261219-1033",
+      "user_id": "BS01032",
+      "seat_id": "R01-S033"
+    },
+    {
+      "reservation_id": "R20261219-1034",
+      "user_id": "BS01033",
+      "seat_id": "R01-S034"
+    },
+    {
+      "reservation_id": "R20261219-1035",
+      "user_id": "BS01034",
+      "seat_id": "R01-S035"
+    },
+    {
+      "reservation_id": "R20261219-1036",
+      "user_id": "BS01035",
+      "seat_id": "R01-S036"
+    },
+    {
+      "reservation_id": "R20261219-1037",
+      "user_id": "BS01036",
+      "seat_id": "R01-S037"
+    },
+    {
+      "reservation_id": "R20261219-1038",
+      "user_id": "BS01037",
+      "seat_id": "R01-S038"
+    },
+    {
+      "reservation_id": "R20261219-1039",
+      "user_id": "BS01038",
+      "seat_id": "R01-S039"
+    },
+    {
+      "reservation_id": "R20261219-1040",
+      "user_id": "BS01039",
+      "seat_id": "R01-S040"
+    },
+    {
+      "reservation_id": "R20261219-1041",
+      "user_id": "BS01040",
+      "seat_id": "R01-S041"
+    },
+    {
+      "reservation_id": "R20261219-1042",
+      "user_id": "BS01041",
+      "seat_id": "R01-S042"
+    },
+    {
+      "reservation_id": "R20261219-1043",
+      "user_id": "BS01042",
+      "seat_id": "R01-S043"
+    },
+    {
+      "reservation_id": "R20261219-1044",
+      "user_id": "BS01043",
+      "seat_id": "R01-S044"
+    },
+    {
+      "reservation_id": "R20261219-1045",
+      "user_id": "BS01044",
+      "seat_id": "R01-S045"
+    },
+    {
+      "reservation_id": "R20261219-1046",
+      "user_id": "BS01045",
+      "seat_id": "R01-S046"
+    },
+    {
+      "reservation_id": "R20261219-1047",
+      "user_id": "BS01046",
+      "seat_id": "R01-S047"
+    },
+    {
+      "reservation_id": "R20261219-1048",
+      "user_id": "BS01047",
+      "seat_id": "R01-S048"
+    },
+    {
+      "reservation_id": "R20261219-1049",
+      "user_id": "BS01048",
+      "seat_id": "R01-S049"
+    },
+    {
+      "reservation_id": "R20261219-1050",
+      "user_id": "BS01049",
+      "seat_id": "R01-S050"
+    },
+    {
+      "reservation_id": "R20261219-1051",
+      "user_id": "BS01050",
+      "seat_id": "R02-S001"
+    },
+    {
+      "reservation_id": "R20261219-1052",
+      "user_id": "BS01051",
+      "seat_id": "R02-S002"
+    },
+    {
+      "reservation_id": "R20261219-1053",
+      "user_id": "BS01052",
+      "seat_id": "R02-S003"
+    },
+    {
+      "reservation_id": "R20261219-1054",
+      "user_id": "BS01053",
+      "seat_id": "R02-S004"
+    },
+    {
+      "reservation_id": "R20261219-1055",
+      "user_id": "BS01054",
+      "seat_id": "R02-S005"
+    },
+    {
+      "reservation_id": "R20261219-1056",
+      "user_id": "BS01055",
+      "seat_id": "R02-S006"
+    },
+    {
+      "reservation_id": "R20261219-1057",
+      "user_id": "BS01056",
+      "seat_id": "R02-S007"
+    },
+    {
+      "reservation_id": "R20261219-1058",
+      "user_id": "BS01057",
+      "seat_id": "R02-S008"
+    },
+    {
+      "reservation_id": "R20261219-1059",
+      "user_id": "BS01058",
+      "seat_id": "R02-S009"
+    },
+    {
+      "reservation_id": "R20261219-1060",
+      "user_id": "BS01059",
+      "seat_id": "R02-S010"
+    },
+    {
+      "reservation_id": "R20261219-1061",
+      "user_id": "BS01060",
+      "seat_id": "R02-S011"
+    },
+    {
+      "reservation_id": "R20261219-1062",
+      "user_id": "BS01061",
+      "seat_id": "R02-S012"
+    },
+    {
+      "reservation_id": "R20261219-1063",
+      "user_id": "BS01062",
+      "seat_id": "R02-S013"
+    },
+    {
+      "reservation_id": "R20261219-1064",
+      "user_id": "BS01063",
+      "seat_id": "R02-S014"
+    },
+    {
+      "reservation_id": "R20261219-1065",
+      "user_id": "BS01064",
+      "seat_id": "R02-S015"
+    },
+    {
+      "reservation_id": "R20261219-1066",
+      "user_id": "BS01065",
+      "seat_id": "R02-S016"
+    },
+    {
+      "reservation_id": "R20261219-1067",
+      "user_id": "BS01066",
+      "seat_id": "R02-S017"
+    },
+    {
+      "reservation_id": "R20261219-1068",
+      "user_id": "BS01067",
+      "seat_id": "R02-S018"
+    },
+    {
+      "reservation_id": "R20261219-1069",
+      "user_id": "BS01068",
+      "seat_id": "R02-S019"
+    },
+    {
+      "reservation_id": "R20261219-1070",
+      "user_id": "BS01069",
+      "seat_id": "R02-S020"
+    },
+    {
+      "reservation_id": "R20261219-1071",
+      "user_id": "BS01070",
+      "seat_id": "R02-S021"
+    },
+    {
+      "reservation_id": "R20261219-1072",
+      "user_id": "BS01071",
+      "seat_id": "R02-S022"
+    },
+    {
+      "reservation_id": "R20261219-1073",
+      "user_id": "BS01072",
+      "seat_id": "R02-S023"
+    },
+    {
+      "reservation_id": "R20261219-1074",
+      "user_id": "BS01073",
+      "seat_id": "R02-S024"
+    },
+    {
+      "reservation_id": "R20261219-1075",
+      "user_id": "BS01074",
+      "seat_id": "R02-S025"
+    },
+    {
+      "reservation_id": "R20261219-1076",
+      "user_id": "BS01075",
+      "seat_id": "R02-S026"
+    },
+    {
+      "reservation_id": "R20261219-1077",
+      "user_id": "BS01076",
+      "seat_id": "R02-S027"
+    },
+    {
+      "reservation_id": "R20261219-1078",
+      "user_id": "BS01077",
+      "seat_id": "R02-S028"
+    },
+    {
+      "reservation_id": "R20261219-1079",
+      "user_id": "BS01078",
+      "seat_id": "R02-S029"
+    },
+    {
+      "reservation_id": "R20261219-1080",
+      "user_id": "BS01079",
+      "seat_id": "R02-S030"
+    },
+    {
+      "reservation_id": "R20261219-1081",
+      "user_id": "BS01080",
+      "seat_id": "R02-S031"
+    },
+    {
+      "reservation_id": "R20261219-1082",
+      "user_id": "BS01081",
+      "seat_id": "R02-S032"
+    },
+    {
+      "reservation_id": "R20261219-1083",
+      "user_id": "BS01082",
+      "seat_id": "R02-S033"
+    },
+    {
+      "reservation_id": "R20261219-1084",
+      "user_id": "BS01083",
+      "seat_id": "R02-S034"
+    },
+    {
+      "reservation_id": "R20261219-1085",
+      "user_id": "BS01084",
+      "seat_id": "R02-S035"
+    },
+    {
+      "reservation_id": "R20261219-1086",
+      "user_id": "BS01085",
+      "seat_id": "R02-S036"
+    },
+    {
+      "reservation_id": "R20261219-1087",
+      "user_id": "BS01086",
+      "seat_id": "R02-S037"
+    },
+    {
+      "reservation_id": "R20261219-1088",
+      "user_id": "BS01087",
+      "seat_id": "R02-S038"
+    },
+    {
+      "reservation_id": "R20261219-1089",
+      "user_id": "BS01088",
+      "seat_id": "R02-S039"
+    },
+    {
+      "reservation_id": "R20261219-1090",
+      "user_id": "BS01089",
+      "seat_id": "R02-S040"
+    },
+    {
+      "reservation_id": "R20261219-1091",
+      "user_id": "BS01090",
+      "seat_id": "R02-S041"
+    },
+    {
+      "reservation_id": "R20261219-1092",
+      "user_id": "BS01091",
+      "seat_id": "R02-S042"
+    },
+    {
+      "reservation_id": "R20261219-1093",
+      "user_id": "BS01092",
+      "seat_id": "R02-S043"
+    },
+    {
+      "reservation_id": "R20261219-1094",
+      "user_id": "BS01093",
+      "seat_id": "R02-S044"
+    },
+    {
+      "reservation_id": "R20261219-1095",
+      "user_id": "BS01094",
+      "seat_id": "R02-S045"
+    },
+    {
+      "reservation_id": "R20261219-1096",
+      "user_id": "BS01095",
+      "seat_id": "R02-S046"
+    },
+    {
+      "reservation_id": "R20261219-1097",
+      "user_id": "BS01096",
+      "seat_id": "R02-S047"
+    },
+    {
+      "reservation_id": "R20261219-1098",
+      "user_id": "BS01097",
+      "seat_id": "R02-S048"
+    },
+    {
+      "reservation_id": "R20261219-1099",
+      "user_id": "BS01098",
+      "seat_id": "R02-S049"
+    },
+    {
+      "reservation_id": "R20261219-1100",
+      "user_id": "BS01099",
+      "seat_id": "R02-S050"
+    },
+    {
+      "reservation_id": "R20261219-1101",
+      "user_id": "BS01100",
+      "seat_id": "R03-S001"
+    },
+    {
+      "reservation_id": "R20261219-1102",
+      "user_id": "BS01101",
+      "seat_id": "R03-S002"
+    },
+    {
+      "reservation_id": "R20261219-1103",
+      "user_id": "BS01102",
+      "seat_id": "R03-S003"
+    },
+    {
+      "reservation_id": "R20261219-1104",
+      "user_id": "BS01103",
+      "seat_id": "R03-S004"
+    },
+    {
+      "reservation_id": "R20261219-1105",
+      "user_id": "BS01104",
+      "seat_id": "R03-S005"
+    },
+    {
+      "reservation_id": "R20261219-1106",
+      "user_id": "BS01105",
+      "seat_id": "R03-S006"
+    },
+    {
+      "reservation_id": "R20261219-1107",
+      "user_id": "BS01106",
+      "seat_id": "R03-S007"
+    },
+    {
+      "reservation_id": "R20261219-1108",
+      "user_id": "BS01107",
+      "seat_id": "R03-S008"
+    },
+    {
+      "reservation_id": "R20261219-1109",
+      "user_id": "BS01108",
+      "seat_id": "R03-S009"
+    },
+    {
+      "reservation_id": "R20261219-1110",
+      "user_id": "BS01109",
+      "seat_id": "R03-S010"
+    },
+    {
+      "reservation_id": "R20261219-1111",
+      "user_id": "BS01110",
+      "seat_id": "R03-S011"
+    },
+    {
+      "reservation_id": "R20261219-1112",
+      "user_id": "BS01111",
+      "seat_id": "R03-S012"
+    },
+    {
+      "reservation_id": "R20261219-1113",
+      "user_id": "BS01112",
+      "seat_id": "R03-S013"
+    },
+    {
+      "reservation_id": "R20261219-1114",
+      "user_id": "BS01113",
+      "seat_id": "R03-S014"
+    },
+    {
+      "reservation_id": "R20261219-1115",
+      "user_id": "BS01114",
+      "seat_id": "R03-S015"
+    },
+    {
+      "reservation_id": "R20261219-1116",
+      "user_id": "BS01115",
+      "seat_id": "R03-S016"
+    },
+    {
+      "reservation_id": "R20261219-1117",
+      "user_id": "BS01116",
+      "seat_id": "R03-S017"
+    },
+    {
+      "reservation_id": "R20261219-1118",
+      "user_id": "BS01117",
+      "seat_id": "R03-S018"
+    },
+    {
+      "reservation_id": "R20261219-1119",
+      "user_id": "BS01118",
+      "seat_id": "R03-S019"
+    },
+    {
+      "reservation_id": "R20261219-1120",
+      "user_id": "BS01119",
+      "seat_id": "R03-S020"
+    },
+    {
+      "reservation_id": "R20261219-1121",
+      "user_id": "BS01120",
+      "seat_id": "R03-S021"
+    },
+    {
+      "reservation_id": "R20261219-1122",
+      "user_id": "BS01121",
+      "seat_id": "R03-S022"
+    },
+    {
+      "reservation_id": "R20261219-1123",
+      "user_id": "BS01122",
+      "seat_id": "R03-S023"
+    },
+    {
+      "reservation_id": "R20261219-1124",
+      "user_id": "BS01123",
+      "seat_id": "R03-S024"
+    },
+    {
+      "reservation_id": "R20261219-1125",
+      "user_id": "BS01124",
+      "seat_id": "R03-S025"
+    },
+    {
+      "reservation_id": "R20261219-1126",
+      "user_id": "BS01125",
+      "seat_id": "R03-S026"
+    },
+    {
+      "reservation_id": "R20261219-1127",
+      "user_id": "BS01126",
+      "seat_id": "R03-S027"
+    },
+    {
+      "reservation_id": "R20261219-1128",
+      "user_id": "BS01127",
+      "seat_id": "R03-S028"
+    },
+    {
+      "reservation_id": "R20261219-1129",
+      "user_id": "BS01128",
+      "seat_id": "R03-S029"
+    },
+    {
+      "reservation_id": "R20261219-1130",
+      "user_id": "BS01129",
+      "seat_id": "R03-S030"
+    },
+    {
+      "reservation_id": "R20261219-1131",
+      "user_id": "BS01130",
+      "seat_id": "R03-S031"
+    },
+    {
+      "reservation_id": "R20261219-1132",
+      "user_id": "BS01131",
+      "seat_id": "R03-S032"
+    },
+    {
+      "reservation_id": "R20261219-1133",
+      "user_id": "BS01132",
+      "seat_id": "R03-S033"
+    },
+    {
+      "reservation_id": "R20261219-1134",
+      "user_id": "BS01133",
+      "seat_id": "R03-S034"
+    },
+    {
+      "reservation_id": "R20261219-1135",
+      "user_id": "BS01134",
+      "seat_id": "R03-S035"
+    },
+    {
+      "reservation_id": "R20261219-1136",
+      "user_id": "BS01135",
+      "seat_id": "R03-S036"
+    },
+    {
+      "reservation_id": "R20261219-1137",
+      "user_id": "BS01136",
+      "seat_id": "R03-S037"
+    },
+    {
+      "reservation_id": "R20261219-1138",
+      "user_id": "BS01137",
+      "seat_id": "R03-S038"
+    },
+    {
+      "reservation_id": "R20261219-1139",
+      "user_id": "BS01138",
+      "seat_id": "R03-S039"
+    },
+    {
+      "reservation_id": "R20261219-1140",
+      "user_id": "BS01139",
+      "seat_id": "R03-S040"
+    },
+    {
+      "reservation_id": "R20261219-1141",
+      "user_id": "BS01140",
+      "seat_id": "R03-S041"
+    },
+    {
+      "reservation_id": "R20261219-1142",
+      "user_id": "BS01141",
+      "seat_id": "R03-S042"
+    },
+    {
+      "reservation_id": "R20261219-1143",
+      "user_id": "BS01142",
+      "seat_id": "R03-S043"
+    },
+    {
+      "reservation_id": "R20261219-1144",
+      "user_id": "BS01143",
+      "seat_id": "R03-S044"
+    },
+    {
+      "reservation_id": "R20261219-1145",
+      "user_id": "BS01144",
+      "seat_id": "R03-S045"
+    },
+    {
+      "reservation_id": "R20261219-1146",
+      "user_id": "BS01145",
+      "seat_id": "R03-S046"
+    },
+    {
+      "reservation_id": "R20261219-1147",
+      "user_id": "BS01146",
+      "seat_id": "R03-S047"
+    },
+    {
+      "reservation_id": "R20261219-1148",
+      "user_id": "BS01147",
+      "seat_id": "R03-S048"
+    },
+    {
+      "reservation_id": "R20261219-1149",
+      "user_id": "BS01148",
+      "seat_id": "R03-S049"
+    },
+    {
+      "reservation_id": "R20261219-1150",
+      "user_id": "BS01149",
+      "seat_id": "R03-S050"
+    },
+    {
+      "reservation_id": "R20261219-1151",
+      "user_id": "BS01150",
+      "seat_id": "R04-S001"
+    },
+    {
+      "reservation_id": "R20261219-1152",
+      "user_id": "BS01151",
+      "seat_id": "R04-S002"
+    },
+    {
+      "reservation_id": "R20261219-1153",
+      "user_id": "BS01152",
+      "seat_id": "R04-S003"
+    },
+    {
+      "reservation_id": "R20261219-1154",
+      "user_id": "BS01153",
+      "seat_id": "R04-S004"
+    },
+    {
+      "reservation_id": "R20261219-1155",
+      "user_id": "BS01154",
+      "seat_id": "R04-S005"
+    },
+    {
+      "reservation_id": "R20261219-1156",
+      "user_id": "BS01155",
+      "seat_id": "R04-S006"
+    },
+    {
+      "reservation_id": "R20261219-1157",
+      "user_id": "BS01156",
+      "seat_id": "R04-S007"
+    },
+    {
+      "reservation_id": "R20261219-1158",
+      "user_id": "BS01157",
+      "seat_id": "R04-S008"
+    },
+    {
+      "reservation_id": "R20261219-1159",
+      "user_id": "BS01158",
+      "seat_id": "R04-S009"
+    },
+    {
+      "reservation_id": "R20261219-1160",
+      "user_id": "BS01159",
+      "seat_id": "R04-S010"
+    },
+    {
+      "reservation_id": "R20261219-1161",
+      "user_id": "BS01160",
+      "seat_id": "R04-S011"
+    },
+    {
+      "reservation_id": "R20261219-1162",
+      "user_id": "BS01161",
+      "seat_id": "R04-S012"
+    },
+    {
+      "reservation_id": "R20261219-1163",
+      "user_id": "BS01162",
+      "seat_id": "R04-S013"
+    },
+    {
+      "reservation_id": "R20261219-1164",
+      "user_id": "BS01163",
+      "seat_id": "R04-S014"
+    },
+    {
+      "reservation_id": "R20261219-1165",
+      "user_id": "BS01164",
+      "seat_id": "R04-S015"
+    },
+    {
+      "reservation_id": "R20261219-1166",
+      "user_id": "BS01165",
+      "seat_id": "R04-S016"
+    },
+    {
+      "reservation_id": "R20261219-1167",
+      "user_id": "BS01166",
+      "seat_id": "R04-S017"
+    },
+    {
+      "reservation_id": "R20261219-1168",
+      "user_id": "BS01167",
+      "seat_id": "R04-S018"
+    },
+    {
+      "reservation_id": "R20261219-1169",
+      "user_id": "BS01168",
+      "seat_id": "R04-S019"
+    },
+    {
+      "reservation_id": "R20261219-1170",
+      "user_id": "BS01169",
+      "seat_id": "R04-S020"
+    },
+    {
+      "reservation_id": "R20261219-1171",
+      "user_id": "BS01170",
+      "seat_id": "R04-S021"
+    },
+    {
+      "reservation_id": "R20261219-1172",
+      "user_id": "BS01171",
+      "seat_id": "R04-S022"
+    },
+    {
+      "reservation_id": "R20261219-1173",
+      "user_id": "BS01172",
+      "seat_id": "R04-S023"
+    },
+    {
+      "reservation_id": "R20261219-1174",
+      "user_id": "BS01173",
+      "seat_id": "R04-S024"
+    },
+    {
+      "reservation_id": "R20261219-1175",
+      "user_id": "BS01174",
+      "seat_id": "R04-S025"
+    },
+    {
+      "reservation_id": "R20261219-1176",
+      "user_id": "BS01175",
+      "seat_id": "R04-S026"
+    },
+    {
+      "reservation_id": "R20261219-1177",
+      "user_id": "BS01176",
+      "seat_id": "R04-S027"
+    },
+    {
+      "reservation_id": "R20261219-1178",
+      "user_id": "BS01177",
+      "seat_id": "R04-S028"
+    },
+    {
+      "reservation_id": "R20261219-1179",
+      "user_id": "BS01178",
+      "seat_id": "R04-S029"
+    },
+    {
+      "reservation_id": "R20261219-1180",
+      "user_id": "BS01179",
+      "seat_id": "R04-S030"
+    },
+    {
+      "reservation_id": "R20261219-1181",
+      "user_id": "BS01180",
+      "seat_id": "R04-S031"
+    },
+    {
+      "reservation_id": "R20261219-1182",
+      "user_id": "BS01181",
+      "seat_id": "R04-S032"
+    },
+    {
+      "reservation_id": "R20261219-1183",
+      "user_id": "BS01182",
+      "seat_id": "R04-S033"
+    },
+    {
+      "reservation_id": "R20261219-1184",
+      "user_id": "BS01183",
+      "seat_id": "R04-S034"
+    },
+    {
+      "reservation_id": "R20261219-1185",
+      "user_id": "BS01184",
+      "seat_id": "R04-S035"
+    },
+    {
+      "reservation_id": "R20261219-1186",
+      "user_id": "BS01185",
+      "seat_id": "R04-S036"
+    },
+    {
+      "reservation_id": "R20261219-1187",
+      "user_id": "BS01186",
+      "seat_id": "R04-S037"
+    },
+    {
+      "reservation_id": "R20261219-1188",
+      "user_id": "BS01187",
+      "seat_id": "R04-S038"
+    },
+    {
+      "reservation_id": "R20261219-1189",
+      "user_id": "BS01188",
+      "seat_id": "R04-S039"
+    },
+    {
+      "reservation_id": "R20261219-1190",
+      "user_id": "BS01189",
+      "seat_id": "R04-S040"
+    },
+    {
+      "reservation_id": "R20261219-1191",
+      "user_id": "BS01190",
+      "seat_id": "R04-S041"
+    },
+    {
+      "reservation_id": "R20261219-1192",
+      "user_id": "BS01191",
+      "seat_id": "R04-S042"
+    },
+    {
+      "reservation_id": "R20261219-1193",
+      "user_id": "BS01192",
+      "seat_id": "R04-S043"
+    },
+    {
+      "reservation_id": "R20261219-1194",
+      "user_id": "BS01193",
+      "seat_id": "R04-S044"
+    },
+    {
+      "reservation_id": "R20261219-1195",
+      "user_id": "BS01194",
+      "seat_id": "R04-S045"
+    },
+    {
+      "reservation_id": "R20261219-1196",
+      "user_id": "BS01195",
+      "seat_id": "R04-S046"
+    },
+    {
+      "reservation_id": "R20261219-1197",
+      "user_id": "BS01196",
+      "seat_id": "R04-S047"
+    },
+    {
+      "reservation_id": "R20261219-1198",
+      "user_id": "BS01197",
+      "seat_id": "R04-S048"
+    },
+    {
+      "reservation_id": "R20261219-1199",
+      "user_id": "BS01198",
+      "seat_id": "R04-S049"
+    },
+    {
+      "reservation_id": "R20261219-1200",
+      "user_id": "BS01199",
+      "seat_id": "R04-S050"
+    },
+    {
+      "reservation_id": "R20261219-1201",
+      "user_id": "BS01200",
+      "seat_id": "R05-S001"
+    },
+    {
+      "reservation_id": "R20261219-1202",
+      "user_id": "BS01201",
+      "seat_id": "R05-S002"
+    },
+    {
+      "reservation_id": "R20261219-1203",
+      "user_id": "BS01202",
+      "seat_id": "R05-S003"
+    },
+    {
+      "reservation_id": "R20261219-1204",
+      "user_id": "BS01203",
+      "seat_id": "R05-S004"
+    },
+    {
+      "reservation_id": "R20261219-1205",
+      "user_id": "BS01204",
+      "seat_id": "R05-S005"
+    },
+    {
+      "reservation_id": "R20261219-1206",
+      "user_id": "BS01205",
+      "seat_id": "R05-S006"
+    },
+    {
+      "reservation_id": "R20261219-1207",
+      "user_id": "BS01206",
+      "seat_id": "R05-S007"
+    },
+    {
+      "reservation_id": "R20261219-1208",
+      "user_id": "BS01207",
+      "seat_id": "R05-S008"
+    },
+    {
+      "reservation_id": "R20261219-1209",
+      "user_id": "BS01208",
+      "seat_id": "R05-S009"
+    },
+    {
+      "reservation_id": "R20261219-1210",
+      "user_id": "BS01209",
+      "seat_id": "R05-S010"
+    },
+    {
+      "reservation_id": "R20261219-1211",
+      "user_id": "BS01210",
+      "seat_id": "R05-S011"
+    },
+    {
+      "reservation_id": "R20261219-1212",
+      "user_id": "BS01211",
+      "seat_id": "R05-S012"
+    },
+    {
+      "reservation_id": "R20261219-1213",
+      "user_id": "BS01212",
+      "seat_id": "R05-S013"
+    },
+    {
+      "reservation_id": "R20261219-1214",
+      "user_id": "BS01213",
+      "seat_id": "R05-S014"
+    },
+    {
+      "reservation_id": "R20261219-1215",
+      "user_id": "BS01214",
+      "seat_id": "R05-S015"
+    },
+    {
+      "reservation_id": "R20261219-1216",
+      "user_id": "BS01215",
+      "seat_id": "R05-S016"
+    },
+    {
+      "reservation_id": "R20261219-1217",
+      "user_id": "BS01216",
+      "seat_id": "R05-S017"
+    },
+    {
+      "reservation_id": "R20261219-1218",
+      "user_id": "BS01217",
+      "seat_id": "R05-S018"
+    },
+    {
+      "reservation_id": "R20261219-1219",
+      "user_id": "BS01218",
+      "seat_id": "R05-S019"
+    },
+    {
+      "reservation_id": "R20261219-1220",
+      "user_id": "BS01219",
+      "seat_id": "R05-S020"
+    },
+    {
+      "reservation_id": "R20261219-1221",
+      "user_id": "BS01220",
+      "seat_id": "R05-S021"
+    },
+    {
+      "reservation_id": "R20261219-1222",
+      "user_id": "BS01221",
+      "seat_id": "R05-S022"
+    },
+    {
+      "reservation_id": "R20261219-1223",
+      "user_id": "BS01222",
+      "seat_id": "R05-S023"
+    },
+    {
+      "reservation_id": "R20261219-1224",
+      "user_id": "BS01223",
+      "seat_id": "R05-S024"
+    },
+    {
+      "reservation_id": "R20261219-1225",
+      "user_id": "BS01224",
+      "seat_id": "R05-S025"
+    },
+    {
+      "reservation_id": "R20261219-1226",
+      "user_id": "BS01225",
+      "seat_id": "R05-S026"
+    },
+    {
+      "reservation_id": "R20261219-1227",
+      "user_id": "BS01226",
+      "seat_id": "R05-S027"
+    },
+    {
+      "reservation_id": "R20261219-1228",
+      "user_id": "BS01227",
+      "seat_id": "R05-S028"
+    },
+    {
+      "reservation_id": "R20261219-1229",
+      "user_id": "BS01228",
+      "seat_id": "R05-S029"
+    },
+    {
+      "reservation_id": "R20261219-1230",
+      "user_id": "BS01229",
+      "seat_id": "R05-S030"
+    },
+    {
+      "reservation_id": "R20261219-1231",
+      "user_id": "BS01230",
+      "seat_id": "R05-S031"
+    },
+    {
+      "reservation_id": "R20261219-1232",
+      "user_id": "BS01231",
+      "seat_id": "R05-S032"
+    },
+    {
+      "reservation_id": "R20261219-1233",
+      "user_id": "BS01232",
+      "seat_id": "R05-S033"
+    },
+    {
+      "reservation_id": "R20261219-1234",
+      "user_id": "BS01233",
+      "seat_id": "R05-S034"
+    },
+    {
+      "reservation_id": "R20261219-1235",
+      "user_id": "BS01234",
+      "seat_id": "R05-S035"
+    },
+    {
+      "reservation_id": "R20261219-1236",
+      "user_id": "BS01235",
+      "seat_id": "R05-S036"
+    },
+    {
+      "reservation_id": "R20261219-1237",
+      "user_id": "BS01236",
+      "seat_id": "R05-S037"
+    },
+    {
+      "reservation_id": "R20261219-1238",
+      "user_id": "BS01237",
+      "seat_id": "R05-S038"
+    },
+    {
+      "reservation_id": "R20261219-1239",
+      "user_id": "BS01238",
+      "seat_id": "R05-S039"
+    },
+    {
+      "reservation_id": "R20261219-1240",
+      "user_id": "BS01239",
+      "seat_id": "R05-S040"
+    },
+    {
+      "reservation_id": "R20261219-1241",
+      "user_id": "BS01240",
+      "seat_id": "R05-S041"
+    },
+    {
+      "reservation_id": "R20261219-1242",
+      "user_id": "BS01241",
+      "seat_id": "R05-S042"
+    },
+    {
+      "reservation_id": "R20261219-1243",
+      "user_id": "BS01242",
+      "seat_id": "R05-S043"
+    },
+    {
+      "reservation_id": "R20261219-1244",
+      "user_id": "BS01243",
+      "seat_id": "R05-S044"
+    },
+    {
+      "reservation_id": "R20261219-1245",
+      "user_id": "BS01244",
+      "seat_id": "R05-S045"
+    },
+    {
+      "reservation_id": "R20261219-1246",
+      "user_id": "BS01245",
+      "seat_id": "R05-S046"
+    },
+    {
+      "reservation_id": "R20261219-1247",
+      "user_id": "BS01246",
+      "seat_id": "R05-S047"
+    },
+    {
+      "reservation_id": "R20261219-1248",
+      "user_id": "BS01247",
+      "seat_id": "R05-S048"
+    },
+    {
+      "reservation_id": "R20261219-1249",
+      "user_id": "BS01248",
+      "seat_id": "R05-S049"
+    },
+    {
+      "reservation_id": "R20261219-1250",
+      "user_id": "BS01249",
+      "seat_id": "R05-S050"
+    },
+    {
+      "reservation_id": "R20261219-1251",
+      "user_id": "BS01250",
+      "seat_id": "R06-S001"
+    },
+    {
+      "reservation_id": "R20261219-1252",
+      "user_id": "BS01251",
+      "seat_id": "R06-S002"
+    },
+    {
+      "reservation_id": "R20261219-1253",
+      "user_id": "BS01252",
+      "seat_id": "R06-S003"
+    },
+    {
+      "reservation_id": "R20261219-1254",
+      "user_id": "BS01253",
+      "seat_id": "R06-S004"
+    },
+    {
+      "reservation_id": "R20261219-1255",
+      "user_id": "BS01254",
+      "seat_id": "R06-S005"
+    },
+    {
+      "reservation_id": "R20261219-1256",
+      "user_id": "BS01255",
+      "seat_id": "R06-S006"
+    },
+    {
+      "reservation_id": "R20261219-1257",
+      "user_id": "BS01256",
+      "seat_id": "R06-S007"
+    },
+    {
+      "reservation_id": "R20261219-1258",
+      "user_id": "BS01257",
+      "seat_id": "R06-S008"
+    },
+    {
+      "reservation_id": "R20261219-1259",
+      "user_id": "BS01258",
+      "seat_id": "R06-S009"
+    },
+    {
+      "reservation_id": "R20261219-1260",
+      "user_id": "BS01259",
+      "seat_id": "R06-S010"
+    },
+    {
+      "reservation_id": "R20261219-1261",
+      "user_id": "BS01260",
+      "seat_id": "R06-S011"
+    },
+    {
+      "reservation_id": "R20261219-1262",
+      "user_id": "BS01261",
+      "seat_id": "R06-S012"
+    },
+    {
+      "reservation_id": "R20261219-1263",
+      "user_id": "BS01262",
+      "seat_id": "R06-S013"
+    },
+    {
+      "reservation_id": "R20261219-1264",
+      "user_id": "BS01263",
+      "seat_id": "R06-S014"
+    },
+    {
+      "reservation_id": "R20261219-1265",
+      "user_id": "BS01264",
+      "seat_id": "R06-S015"
+    },
+    {
+      "reservation_id": "R20261219-1266",
+      "user_id": "BS01265",
+      "seat_id": "R06-S016"
+    },
+    {
+      "reservation_id": "R20261219-1267",
+      "user_id": "BS01266",
+      "seat_id": "R06-S017"
+    },
+    {
+      "reservation_id": "R20261219-1268",
+      "user_id": "BS01267",
+      "seat_id": "R06-S018"
+    },
+    {
+      "reservation_id": "R20261219-1269",
+      "user_id": "BS01268",
+      "seat_id": "R06-S019"
+    },
+    {
+      "reservation_id": "R20261219-1270",
+      "user_id": "BS01269",
+      "seat_id": "R06-S020"
+    },
+    {
+      "reservation_id": "R20261219-1271",
+      "user_id": "BS01270",
+      "seat_id": "R06-S021"
+    },
+    {
+      "reservation_id": "R20261219-1272",
+      "user_id": "BS01271",
+      "seat_id": "R06-S022"
+    },
+    {
+      "reservation_id": "R20261219-1273",
+      "user_id": "BS01272",
+      "seat_id": "R06-S023"
+    },
+    {
+      "reservation_id": "R20261219-1274",
+      "user_id": "BS01273",
+      "seat_id": "R06-S024"
+    },
+    {
+      "reservation_id": "R20261219-1275",
+      "user_id": "BS01274",
+      "seat_id": "R06-S025"
+    },
+    {
+      "reservation_id": "R20261219-1276",
+      "user_id": "BS01275",
+      "seat_id": "R06-S026"
+    },
+    {
+      "reservation_id": "R20261219-1277",
+      "user_id": "BS01276",
+      "seat_id": "R06-S027"
+    },
+    {
+      "reservation_id": "R20261219-1278",
+      "user_id": "BS01277",
+      "seat_id": "R06-S028"
+    },
+    {
+      "reservation_id": "R20261219-1279",
+      "user_id": "BS01278",
+      "seat_id": "R06-S029"
+    },
+    {
+      "reservation_id": "R20261219-1280",
+      "user_id": "BS01279",
+      "seat_id": "R06-S030"
+    },
+    {
+      "reservation_id": "R20261219-1281",
+      "user_id": "BS01280",
+      "seat_id": "R06-S031"
+    },
+    {
+      "reservation_id": "R20261219-1282",
+      "user_id": "BS01281",
+      "seat_id": "R06-S032"
+    },
+    {
+      "reservation_id": "R20261219-1283",
+      "user_id": "BS01282",
+      "seat_id": "R06-S033"
+    },
+    {
+      "reservation_id": "R20261219-1284",
+      "user_id": "BS01283",
+      "seat_id": "R06-S034"
+    },
+    {
+      "reservation_id": "R20261219-1285",
+      "user_id": "BS01284",
+      "seat_id": "R06-S035"
+    },
+    {
+      "reservation_id": "R20261219-1286",
+      "user_id": "BS01285",
+      "seat_id": "R06-S036"
+    },
+    {
+      "reservation_id": "R20261219-1287",
+      "user_id": "BS01286",
+      "seat_id": "R06-S037"
+    },
+    {
+      "reservation_id": "R20261219-1288",
+      "user_id": "BS01287",
+      "seat_id": "R06-S038"
+    },
+    {
+      "reservation_id": "R20261219-1289",
+      "user_id": "BS01288",
+      "seat_id": "R06-S039"
+    },
+    {
+      "reservation_id": "R20261219-1290",
+      "user_id": "BS01289",
+      "seat_id": "R06-S040"
+    },
+    {
+      "reservation_id": "R20261219-1291",
+      "user_id": "BS01290",
+      "seat_id": "R06-S041"
+    },
+    {
+      "reservation_id": "R20261219-1292",
+      "user_id": "BS01291",
+      "seat_id": "R06-S042"
+    },
+    {
+      "reservation_id": "R20261219-1293",
+      "user_id": "BS01292",
+      "seat_id": "R06-S043"
+    },
+    {
+      "reservation_id": "R20261219-1294",
+      "user_id": "BS01293",
+      "seat_id": "R06-S044"
+    },
+    {
+      "reservation_id": "R20261219-1295",
+      "user_id": "BS01294",
+      "seat_id": "R06-S045"
+    },
+    {
+      "reservation_id": "R20261219-1296",
+      "user_id": "BS01295",
+      "seat_id": "R06-S046"
+    },
+    {
+      "reservation_id": "R20261219-1297",
+      "user_id": "BS01296",
+      "seat_id": "R06-S047"
+    },
+    {
+      "reservation_id": "R20261219-1298",
+      "user_id": "BS01297",
+      "seat_id": "R06-S048"
+    },
+    {
+      "reservation_id": "R20261219-1299",
+      "user_id": "BS01298",
+      "seat_id": "R06-S049"
+    },
+    {
+      "reservation_id": "R20261219-1300",
+      "user_id": "BS01299",
+      "seat_id": "R06-S050"
+    }
+  ],
+  "export_range": {
+    "date_from": "2026-10-28",
+    "date_to": "2026-11-22",
+    "rows": 10000
+  },
+  "admin_session_count": 20,
+  "admin_primary": "AD0001",
+  "qr_secret": "bench-qr-secret-20261216",
+  "token_scheme": {
+    "student_token": "bench-token-student-{index:05d}",
+    "student_csrf": "bench-csrf-student-{index:05d}",
+    "admin_token": "bench-token-admin-{index:02d}",
+    "admin_csrf": "bench-csrf-admin-{index:02d}",
+    "session_last_seen_at": "generated_at; each round copy refreshes last_seen_at to round start so business paths are isolated (authenticate() touch is probed separately)"
+  },
+  "generation_seconds": 7.645
+}

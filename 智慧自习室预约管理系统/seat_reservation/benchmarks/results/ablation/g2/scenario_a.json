@@ -1,0 +1,357 @@
+{
+  "scenario": "A_hot_seat",
+  "description": "Barrier-synchronised single-seat flash sale, distinct student sessions, real HTTP service",
+  "generated_at": "2026-12-19T10:40:05",
+  "dataset_seed": 20261216,
+  "dataset_generated_at": "2026-12-19 10:37:00",
+  "target": {
+    "seat_id": "R01-S001",
+    "date": "2026-12-22",
+    "start": "10:00",
+    "end": "11:00"
+  },
+  "warmups": [
+    {
+      "scenario": "A_hot_seat",
+      "variant": 5,
+      "tag": "warmup_100",
+      "round": 0,
+      "started_at": "2026-12-19T10:37:10",
+      "concurrency": 5,
+      "target": {
+        "seat_id": "R01-S001",
+        "date": "2026-12-22",
+        "start": "10:00",
+        "end": "11:00"
+      },
+      "wall_seconds": 0.1568,
+      "requests": 5,
+      "success_201": 1,
+      "status_distribution": {
+        "201": 1,
+        "409": 4
+      },
+      "error_code_distribution": {
+        "SEAT_OCCUPIED": 4
+      },
+      "conflict_code_distribution": {
+        "SEAT_OCCUPIED/BR-11": 4
+      },
+      "http_5xx_count": 0,
+      "database_locked_or_5xx_count": 0,
+      "server_log": {
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "db_occupancy": {
+        "distinct_reservations": 1,
+        "slot_rows": 2,
+        "reservation_ids": [
+          "R20261222-0001"
+        ]
+      },
+      "oversold": false,
+      "assertion_exactly_one_success": true,
+      "assertion_zero_oversell": true,
+      "latency": {
+        "count": 5,
+        "min_ms": 43.011,
+        "p50_ms": 51.359,
+        "p95_ms": 68.227,
+        "p99_ms": 68.227,
+        "max_ms": 68.227,
+        "mean_ms": 55.141,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_success": {
+        "count": 1,
+        "min_ms": 43.011,
+        "p50_ms": 43.011,
+        "p95_ms": 43.011,
+        "p99_ms": 43.011,
+        "max_ms": 43.011,
+        "mean_ms": 43.011,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_conflict": {
+        "count": 4,
+        "min_ms": 50.756,
+        "p50_ms": 51.359,
+        "p95_ms": 68.227,
+        "p99_ms": 68.227,
+        "max_ms": 68.227,
+        "mean_ms": 58.173,
+        "percentile_method": "nearest-rank"
+      },
+      "qps_completed": 31.897,
+      "server_url_port": 57045,
+      "warmup_concurrency": 5,
+      "warmup": true
+    }
+  ],
+  "rounds": [
+    {
+      "scenario": "A_hot_seat",
+      "variant": 100,
+      "tag": "c100",
+      "round": 1,
+      "started_at": "2026-12-19T10:38:09",
+      "concurrency": 100,
+      "target": {
+        "seat_id": "R01-S001",
+        "date": "2026-12-22",
+        "start": "10:00",
+        "end": "11:00"
+      },
+      "wall_seconds": 56.5877,
+      "requests": 100,
+      "success_201": 1,
+      "status_distribution": {
+        "201": 1,
+        "409": 27,
+        "503": 72
+      },
+      "error_code_distribution": {
+        "SEAT_OCCUPIED": 27,
+        "STORAGE_UNAVAILABLE": 72
+      },
+      "conflict_code_distribution": {
+        "SEAT_OCCUPIED/BR-11": 27,
+        "STORAGE_UNAVAILABLE": 72
+      },
+      "http_5xx_count": 72,
+      "database_locked_or_5xx_count": 72,
+      "server_log": {
+        "database_is_locked_log_lines": 72,
+        "storage_unavailable_log_lines": 72,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "db_occupancy": {
+        "distinct_reservations": 1,
+        "slot_rows": 2,
+        "reservation_ids": [
+          "R20261222-0001"
+        ]
+      },
+      "oversold": false,
+      "assertion_exactly_one_success": true,
+      "assertion_zero_oversell": true,
+      "latency": {
+        "count": 100,
+        "min_ms": 205.658,
+        "p50_ms": 55250.242,
+        "p95_ms": 55598.756,
+        "p99_ms": 55665.802,
+        "max_ms": 55753.712,
+        "mean_ms": 42180.931,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_success": {
+        "count": 1,
+        "min_ms": 205.658,
+        "p50_ms": 205.658,
+        "p95_ms": 205.658,
+        "p99_ms": 205.658,
+        "max_ms": 205.658,
+        "mean_ms": 205.658,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_conflict": {
+        "count": 27,
+        "min_ms": 265.52,
+        "p50_ms": 55429.658,
+        "p95_ms": 55665.802,
+        "p99_ms": 55753.712,
+        "max_ms": 55753.712,
+        "mean_ms": 49347.071,
+        "percentile_method": "nearest-rank"
+      },
+      "qps_completed": 1.767,
+      "server_url_port": 57110
+    },
+    {
+      "scenario": "A_hot_seat",
+      "variant": 100,
+      "tag": "c100",
+      "round": 2,
+      "started_at": "2026-12-19T10:39:07",
+      "concurrency": 100,
+      "target": {
+        "seat_id": "R01-S001",
+        "date": "2026-12-22",
+        "start": "10:00",
+        "end": "11:00"
+      },
+      "wall_seconds": 56.4202,
+      "requests": 100,
+      "success_201": 1,
+      "status_distribution": {
+        "201": 1,
+        "409": 26,
+        "503": 73
+      },
+      "error_code_distribution": {
+        "SEAT_OCCUPIED": 26,
+        "STORAGE_UNAVAILABLE": 73
+      },
+      "conflict_code_distribution": {
+        "SEAT_OCCUPIED/BR-11": 26,
+        "STORAGE_UNAVAILABLE": 73
+      },
+      "http_5xx_count": 73,
+      "database_locked_or_5xx_count": 73,
+      "server_log": {
+        "database_is_locked_log_lines": 73,
+        "storage_unavailable_log_lines": 73,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "db_occupancy": {
+        "distinct_reservations": 1,
+        "slot_rows": 2,
+        "reservation_ids": [
+          "R20261222-0001"
+        ]
+      },
+      "oversold": false,
+      "assertion_exactly_one_success": true,
+      "assertion_zero_oversell": true,
+      "latency": {
+        "count": 100,
+        "min_ms": 186.685,
+        "p50_ms": 55169.398,
+        "p95_ms": 55495.976,
+        "p99_ms": 55598.345,
+        "max_ms": 55716.35,
+        "mean_ms": 41574.181,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_success": {
+        "count": 1,
+        "min_ms": 186.685,
+        "p50_ms": 186.685,
+        "p95_ms": 186.685,
+        "p99_ms": 186.685,
+        "max_ms": 186.685,
+        "mean_ms": 186.685,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_conflict": {
+        "count": 26,
+        "min_ms": 261.616,
+        "p50_ms": 55377.41,
+        "p95_ms": 55598.345,
+        "p99_ms": 55716.35,
+        "max_ms": 55716.35,
+        "mean_ms": 46952.344,
+        "percentile_method": "nearest-rank"
+      },
+      "qps_completed": 1.772,
+      "server_url_port": 61354
+    },
+    {
+      "scenario": "A_hot_seat",
+      "variant": 100,
+      "tag": "c100",
+      "round": 3,
+      "started_at": "2026-12-19T10:40:05",
+      "concurrency": 100,
+      "target": {
+        "seat_id": "R01-S001",
+        "date": "2026-12-22",
+        "start": "10:00",
+        "end": "11:00"
+      },
+      "wall_seconds": 56.5186,
+      "requests": 100,
+      "success_201": 1,
+      "status_distribution": {
+        "201": 1,
+        "409": 27,
+        "503": 72
+      },
+      "error_code_distribution": {
+        "SEAT_OCCUPIED": 27,
+        "STORAGE_UNAVAILABLE": 72
+      },
+      "conflict_code_distribution": {
+        "SEAT_OCCUPIED/BR-11": 27,
+        "STORAGE_UNAVAILABLE": 72
+      },
+      "http_5xx_count": 72,
+      "database_locked_or_5xx_count": 72,
+      "server_log": {
+        "database_is_locked_log_lines": 72,
+        "storage_unavailable_log_lines": 72,
+        "status_500_log_lines": 0,
+        "status_503_log_lines": 0
+      },
+      "db_occupancy": {
+        "distinct_reservations": 1,
+        "slot_rows": 2,
+        "reservation_ids": [
+          "R20261222-0001"
+        ]
+      },
+      "oversold": false,
+      "assertion_exactly_one_success": true,
+      "assertion_zero_oversell": true,
+      "latency": {
+        "count": 100,
+        "min_ms": 246.292,
+        "p50_ms": 55196.792,
+        "p95_ms": 55610.018,
+        "p99_ms": 55733.888,
+        "max_ms": 55793.794,
+        "mean_ms": 42190.764,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_success": {
+        "count": 1,
+        "min_ms": 246.292,
+        "p50_ms": 246.292,
+        "p95_ms": 246.292,
+        "p99_ms": 246.292,
+        "max_ms": 246.292,
+        "mean_ms": 246.292,
+        "percentile_method": "nearest-rank"
+      },
+      "latency_conflict": {
+        "count": 27,
+        "min_ms": 319.933,
+        "p50_ms": 55502.913,
+        "p95_ms": 55733.888,
+        "p99_ms": 55793.794,
+        "max_ms": 55793.794,
+        "mean_ms": 49406.277,
+        "percentile_method": "nearest-rank"
+      },
+      "qps_completed": 1.769,
+      "server_url_port": 57701
+    }
+  ],
+  "medians": [
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 100,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 72.0,
+      "oversold_any": false,
+      "wall_seconds_median": 56.5186,
+      "p50_ms_median": 55196.792,
+      "p95_ms_median": 55598.756,
+      "p99_ms_median": 55665.802,
+      "max_ms_median": 55753.712,
+      "qps_median": 1.769
+    }
+  ],
+  "assertions": {
+    "all_rounds_exactly_one_success": true,
+    "all_rounds_zero_oversell": true,
+    "any_oversold": false
+  }
+}
