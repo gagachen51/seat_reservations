@@ -1,0 +1,23 @@
+{
+  "medians": [
+    {
+      "scenario": "A_hot_seat",
+      "concurrency": 100,
+      "rounds": 3,
+      "success_201_median": 1.0,
+      "http_5xx_median": 72.0,
+      "oversold_any": false,
+      "wall_seconds_median": 56.5186,
+      "p50_ms_median": 55196.792,
+      "p95_ms_median": 55598.756,
+      "p99_ms_median": 55665.802,
+      "max_ms_median": 55753.712,
+      "qps_median": 1.769
+    }
+  ],
+  "assertions": {
+    "all_rounds_exactly_one_success": true,
+    "all_rounds_zero_oversell": true,
+    "any_oversold": false
+  }
+}

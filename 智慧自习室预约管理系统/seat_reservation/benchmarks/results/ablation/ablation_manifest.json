@@ -1,0 +1,311 @@
+{
+  "generated_at": "2026-12-19T10:35:06",
+  "repo_root": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr",
+  "branch": "perf/ablation-study",
+  "baseline_commit": "a0595bd",
+  "optimized_commit": "4355e93",
+  "benchmark_seed": 20261216,
+  "reference_python": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 32,
+    "python": "3.12.16",
+    "sqlite": "3.55.0"
+  },
+  "compatibility_note": "基线 a0595bd 无 benchmarks 目录与 lock_metrics/分析缓存配置；各 worktree 仅复制 main(4355e93) 的 benchmarks/*.py 临时运行。scenario_d 在 G3 以冷缓存 TTL=0 运行（基线忽略该环境变量），未改动任何原始 baseline/optimized 结果或原报告。",
+  "groups": {
+    "g1": {
+      "worktree": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g1",
+      "head_commit": "a0595bd2df2a2c349bab66d84c40e03db72e7456",
+      "changes": {
+        "files": [
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"",
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/container.py\""
+        ],
+        "diff": "diff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\nindex fca97ba..a42644a 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\n@@ -7,9 +7,10 @@\n \n from __future__ import annotations\n \n-from typing import Iterator\n+from typing import AsyncIterator, Iterator\n \n from fastapi import Depends, Request\n+from fastapi.concurrency import contextmanager_in_threadpool\n from fastapi.responses import JSONResponse\n \n from ..domain.engine import DomainEngine\n@@ -57,10 +58,11 @@ def client_ip(request: Request) -> str:\n     return request.client.host if request.client else \"\"\n \n \n-def write_engine(request: Request) -> Iterator[DomainEngine]:\n+async def write_engine(request: Request) -> AsyncIterator[DomainEngine]:\n     ctx: AppContext = request.app.state.ctx\n-    with ctx.engine(write=True) as engine:\n-        yield engine\n+    async with ctx.write_gate.hold():\n+        async with contextmanager_in_threadpool(ctx.engine(write=True)) as engine:\n+            yield engine\n \n \n def read_engine(request: Request) -> Iterator[DomainEngine]:\ndiff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/container.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/container.py\"\nindex 756d29c..0f51892 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/container.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/container.py\"\n@@ -2,8 +2,10 @@\n \n from __future__ import annotations\n \n+import asyncio\n import secrets\n-from contextlib import contextmanager\n+import threading\n+from contextlib import asynccontextmanager, contextmanager\n from datetime import datetime\n from typing import Any, Iterator\n \n@@ -26,11 +28,35 @@ from .scheduler import Scheduler\n logger = get_logger(__name__)\n \n \n+class AsyncWriteGate:\n+    \"\"\"进程内异步串行写门闸（G1：仅加门闸）。\"\"\"\n+\n+    def __init__(self) -> None:\n+        self._guard = threading.Lock()\n+        self._loop: asyncio.AbstractEventLoop | None = None\n+        self._lock: asyncio.Lock | None = None\n+\n+    def _lock_for_current_loop(self) -> asyncio.Lock:\n+        loop = asyncio.get_running_loop()\n+        with self._guard:\n+            if self._lock is None or self._loop is not loop:\n+                self._lock = asyncio.Lock()\n+                self._loop = loop\n+            return self._lock\n+\n+    @asynccontextmanager\n+    async def hold(self):\n+        lock = self._lock_for_current_loop()\n+        async with lock:\n+            yield\n+\n+\n class AppContext:\n     def __init__(self, settings: Settings) -> None:\n         self.settings = settings\n         self.db = Database(settings.db_path)\n         self.auth = AuthService(self.db, settings)\n+        self.write_gate = AsyncWriteGate()\n         self.started_at = datetime.now()\n         self.scheduler: Scheduler | None = None\n         if settings.scheduler_enabled:\n"
+      },
+      "dataset": {
+        "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g1\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\generate_dataset.py --seed 20261216 --meta-path C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g1\\dataset.json",
+        "meta_path": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g1\\dataset.json",
+        "db_temp_path": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_c0ubj5fk\\benchmark_base.db",
+        "counts": {
+          "users": 5026,
+          "rooms": 20,
+          "seats": 1000,
+          "reservations": 50000,
+          "reservation_slots": 8000,
+          "violations": 1500,
+          "credit_logs": 3000,
+          "waitlist": 2000,
+          "complaints": 600,
+          "reviews": 4000,
+          "audit_logs": 10000,
+          "sessions": 5020,
+          "system_params": 34,
+          "sequences": 132,
+          "schema_migrations": 4
+        },
+        "allocation": {
+          "historical_days": 120,
+          "historical_reservations": 46000,
+          "today_active": 1000,
+          "checkin_pending": 300,
+          "due_pending": 20,
+          "future_pending": 2680
+        },
+        "schema_version": 5
+      },
+      "steps": [
+        {
+          "name": "scenario_a_100",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g1\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_a_hot_seat.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_c0ubj5fk\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g1\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g1\\scenario_a_100 --variants 100 --rounds 3",
+          "started_at": "2026-12-19T10:35:12",
+          "duration_seconds": 13.708,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 1, \"success\": 1, \"conflict\": 99, \"5xx\": 0, \"oversold\": false, \"p95_ms\": 918.316}\n{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 2, \"success\": 1, \"conflict\": 99, \"5xx\": 0, \"oversold\": false, \"p95_ms\": 907.068}\n{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 3, \"success\": 1, \"conflict\": 99, \"5xx\": 0, \"oversold\": false, \"p95_ms\": 920.719}\n{\"scenario\": \"A_done\", \"medians\": [{\"scenario\": \"A_hot_seat\", \"concurrency\": 100, \"rounds\": 3, \"success_201_median\": 1.0, \"http_5xx_median\": 0.0, \"oversold_any\": false, \"wall_seconds_median\": 1.6712, \"p50_ms_median\": 636.758, \"p95_ms_median\": 918.316, \"p99_ms_median\": 936.963, \"max_ms_median\": 953.889, \"qps_median\": 59.836}], \"assertions\": {\"all_rounds_exactly_one_success\": true, \"all_rounds_zero_oversell\": true, \"any_oversold\": false}}\n",
+          "stderr_tail": ""
+        },
+        {
+          "name": "scenario_b_20_50",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g1\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_b_scattered_writes.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_c0ubj5fk\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g1\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g1\\scenario_b_20_50 --variants 20,50 --rounds 3",
+          "started_at": "2026-12-19T10:35:26",
+          "duration_seconds": 43.798,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 1, \"requests\": 340, \"request_tps\": 55.067, \"p50_ms\": 347.558, \"p95_ms\": 408.822, \"p99_ms\": 437.205, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 2, \"requests\": 340, \"request_tps\": 55.914, \"p50_ms\": 338.017, \"p95_ms\": 431.721, \"p99_ms\": 462.736, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 3, \"requests\": 340, \"request_tps\": 53.059, \"p50_ms\": 343.579, \"p95_ms\": 609.118, \"p99_ms\": 664.737, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 50, \"round\": 1, \"requests\": 170, \"request_tps\": 51.167, \"p50_ms\": 767.087, \"p95_ms\": 903.87, \"p99_ms\": 1006.397, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 50, \"round\": 2, \"requests\": 170, \"request_tps\": 53.246, \"p50_ms\": 675.617, \"p95_ms\": 911.097, \"p99_ms\": 1038.011, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 50, \"round\": 3, \"requests\": 170, \"request_tps\": 52.583, \"p50_ms\": 765.008, \"p95_ms\": 924.299, \"p99_ms\": 1049.766, \"5xx\": 0}\n{\"scenario\": \"B_done\", \"medians\": [{\"scenario\": \"B_scattered_writes\", \"concurrency\": 20, \"rounds\": 3, \"requests_median\": 340.0, \"request_tps_median\": 55.067, \"ops_tps_median\": 32.392, \"p50_ms_median\": 343.579, \"p95_ms_median\": 431.721, \"p99_ms_median\": 462.736, \"max_ms_median\": 498.72, \"http_5xx_median\": 0.0, \"success_rate_all_requests_median\": 1.0}, {\"scenario\": \"B_scattered_writes\", \"concurrency\": 50, \"rounds\": 3, \"requests_median\": 170.0, \"request_tps_median\": 52.583, \"ops_tps_median\": 30.931, \"p50_ms_median\": 765.008, \"p95_ms_median\": 911.097, \"p99_ms_median\": 1038.011, \"max_ms_median\": 1051.993, \"http_5xx_median\": 0.0, \"success_rate_all_requests_median\": 1.0}]}\n",
+          "stderr_tail": ""
+        },
+        {
+          "name": "scenario_c_50",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g1\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_c_mixed.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_c0ubj5fk\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g1\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g1\\scenario_c_50 --rounds 3",
+          "started_at": "2026-12-19T10:36:10",
+          "duration_seconds": 49.55,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"C\", \"round\": 1, \"requests\": 1035, \"tps\": 82.613, \"p50_ms\": 88.453, \"p95_ms\": 2249.335, \"p99_ms\": 2997.824, \"max_ms\": 3106.352, \"5xx\": 0, \"sweep_ms\": 1112.727, \"export_ms\": 2853.1, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 2, \"requests\": 1053, \"tps\": 83.866, \"p50_ms\": 82.284, \"p95_ms\": 2240.988, \"p99_ms\": 2983.177, \"max_ms\": 3086.936, \"5xx\": 0, \"sweep_ms\": 1097.136, \"export_ms\": 2836.061, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 3, \"requests\": 974, \"tps\": 77.693, \"p50_ms\": 98.327, \"p95_ms\": 2702.349, \"p99_ms\": 2786.007, \"max_ms\": 2987.474, \"5xx\": 0, \"sweep_ms\": 1056.369, \"export_ms\": 2798.166, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C_done\", \"medians\": {\"scenario\": \"C_mixed_interference\", \"concurrency\": 50, \"rounds\": 3, \"requests_median\": 1035.0, \"request_tps_median\": 82.613, \"read_tps_median\": 57.869, \"write_tps_median\": 24.744, \"read_ratio_median\": 0.7005, \"write_ratio_median\": 0.2995, \"p50_ms_median\": 88.453, \"p95_ms_median\": 2249.335, \"p99_ms_median\": 2983.177, \"max_ms_median\": 3086.936, \"http_5xx_median\": 0.0, \"sweep_duration_ms_median\": 1097.136, \"export_latency_ms_median\": 2836.061, \"export_rows_median\": 10000.0}}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "server_log_stats": {
+        "files": 16,
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "notes": [
+        "G1 = 基线 a0595bd + 仅异步写门闸（api/deps.py + service/container.py）",
+        "未引入 v6 索引、export 拆事务、sweep 分批、分析 SQL/缓存、auth 改动或退避埋点",
+        "写门闸内包含 ctx.engine 连接准备（基线无 engine_on_connection，最小改动不碰 database.py）"
+      ],
+      "results_dir": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g1"
+    },
+    "g2": {
+      "worktree": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g2",
+      "head_commit": "4355e9374fbb0679186aa6ca7c5fff1d1c0c79f2",
+      "changes": {
+        "files": [
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\""
+        ],
+        "diff": "diff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\nindex a1a5bf1..0dad972 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/deps.py\"\n@@ -59,7 +59,7 @@ def client_ip(request: Request) -> str:\n \n \n async def write_engine(request: Request) -> AsyncIterator[DomainEngine]:\n-    \"\"\"高并发写请求先在事件循环的串行门闸排队，再进线程池执行写事务。\n+    \"\"\"G2：旁路 asyncio.Lock 串行门闸，其余优化保留；直接进线程池执行写事务。\n \n     * 连接创建与 PRAGMA 在门闸外完成，门闸内只覆盖 ``BEGIN IMMEDIATE``、\n       业务逻辑与 ``COMMIT``，避免把建连开销串行化。\n@@ -71,12 +71,11 @@ async def write_engine(request: Request) -> AsyncIterator[DomainEngine]:\n     conn = await run_in_threadpool(ctx.db.connect)\n     transferred = False\n     try:\n-        async with ctx.write_gate.hold():\n-            async with contextmanager_in_threadpool(\n-                ctx.engine_on_connection(conn, write=True)\n-            ) as engine:\n-                transferred = True\n-                yield engine\n+        async with contextmanager_in_threadpool(\n+            ctx.engine_on_connection(conn, write=True)\n+        ) as engine:\n+            transferred = True\n+            yield engine\n     finally:\n         if not transferred:\n             try:\n"
+      },
+      "dataset": {
+        "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g2\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\generate_dataset.py --seed 20261216 --meta-path C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g2\\dataset.json",
+        "meta_path": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g2\\dataset.json",
+        "db_temp_path": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_03ajsypk\\benchmark_base.db",
+        "counts": {
+          "users": 5026,
+          "rooms": 20,
+          "seats": 1000,
+          "reservations": 50000,
+          "reservation_slots": 8000,
+          "violations": 1500,
+          "credit_logs": 3000,
+          "waitlist": 2000,
+          "complaints": 600,
+          "reviews": 4000,
+          "audit_logs": 10000,
+          "sessions": 5020,
+          "system_params": 34,
+          "sequences": 132,
+          "schema_migrations": 5
+        },
+        "allocation": {
+          "historical_days": 120,
+          "historical_reservations": 46000,
+          "today_active": 1000,
+          "checkin_pending": 300,
+          "due_pending": 20,
+          "future_pending": 2680
+        },
+        "schema_version": 6
+      },
+      "steps": [
+        {
+          "name": "scenario_a_100",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g2\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_a_hot_seat.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_03ajsypk\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g2\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g2\\scenario_a_100 --variants 100 --rounds 3",
+          "started_at": "2026-12-19T10:37:08",
+          "duration_seconds": 177.469,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 1, \"success\": 1, \"conflict\": 27, \"5xx\": 72, \"oversold\": false, \"p95_ms\": 55598.756}\n{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 2, \"success\": 1, \"conflict\": 26, \"5xx\": 73, \"oversold\": false, \"p95_ms\": 55495.976}\n{\"scenario\": \"A\", \"concurrency\": 100, \"round\": 3, \"success\": 1, \"conflict\": 27, \"5xx\": 72, \"oversold\": false, \"p95_ms\": 55610.018}\n{\"scenario\": \"A_done\", \"medians\": [{\"scenario\": \"A_hot_seat\", \"concurrency\": 100, \"rounds\": 3, \"success_201_median\": 1.0, \"http_5xx_median\": 72.0, \"oversold_any\": false, \"wall_seconds_median\": 56.5186, \"p50_ms_median\": 55196.792, \"p95_ms_median\": 55598.756, \"p99_ms_median\": 55665.802, \"max_ms_median\": 55753.712, \"qps_median\": 1.769}], \"assertions\": {\"all_rounds_exactly_one_success\": true, \"all_rounds_zero_oversell\": true, \"any_oversold\": false}}\n",
+          "stderr_tail": ""
+        },
+        {
+          "name": "scenario_c_50",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g2\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_c_mixed.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_03ajsypk\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g2\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g2\\scenario_c_50 --rounds 3",
+          "started_at": "2026-12-19T10:40:05",
+          "duration_seconds": 101.551,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"C\", \"round\": 1, \"requests\": 156, \"tps\": 5.236, \"p50_ms\": 522.897, \"p95_ms\": 27684.302, \"p99_ms\": 27740.701, \"max_ms\": 27761.425, \"5xx\": 27, \"sweep_ms\": 26879.519, \"export_ms\": 24730.456, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 2, \"requests\": 155, \"tps\": 5.198, \"p50_ms\": 520.673, \"p95_ms\": 27729.53, \"p99_ms\": 27828.104, \"max_ms\": 28683.261, \"5xx\": 26, \"sweep_ms\": 27820.965, \"export_ms\": 24697.54, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 3, \"requests\": 155, \"tps\": 5.172, \"p50_ms\": 551.35, \"p95_ms\": 27763.501, \"p99_ms\": 27812.269, \"max_ms\": 27819.962, \"5xx\": 29, \"sweep_ms\": 26902.718, \"export_ms\": 24902.216, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C_done\", \"medians\": {\"scenario\": \"C_mixed_interference\", \"concurrency\": 50, \"rounds\": 3, \"requests_median\": 155.0, \"request_tps_median\": 5.198, \"read_tps_median\": 3.521, \"write_tps_median\": 1.677, \"read_ratio_median\": 0.6774, \"write_ratio_median\": 0.3226, \"p50_ms_median\": 522.897, \"p95_ms_median\": 27729.53, \"p99_ms_median\": 27812.269, \"max_ms_median\": 27819.962, \"http_5xx_median\": 27.0, \"sweep_duration_ms_median\": 26902.718, \"export_latency_ms_median\": 24730.456, \"export_rows_median\": 10000.0}}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "server_log_stats": {
+        "files": 8,
+        "database_is_locked_log_lines": 299,
+        "storage_unavailable_log_lines": 299
+      },
+      "notes": [
+        "G2 = 优化提交 4355e93，仅旁路/关闭 api/deps.py 中 asyncio.Lock 排队逻辑",
+        "其余 5 项优化保留（连接外置预创建仍保留，以便差异只归因于 asyncio.Lock 门闸）"
+      ],
+      "results_dir": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g2"
+    },
+    "g3": {
+      "worktree": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g3",
+      "head_commit": "a0595bd2df2a2c349bab66d84c40e03db72e7456",
+      "changes": {
+        "files": [
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/storage/migrations.py\""
+        ],
+        "diff": "diff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/storage/migrations.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/storage/migrations.py\"\nindex 3932d2b..ca12066 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/storage/migrations.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/storage/migrations.py\"\n@@ -441,15 +441,40 @@ _V5 = (\n )\n \n \n+# v6：并发性能优化（阶段二）。仅新增针对阶段一 EXPLAIN QUERY PLAN 命中 SCAN\n+# 的联合/局部索引；不改动任何既有唯一约束、主键或 audit_logs Append-Only 触发器。\n+_V6 = (\n+    # 运营分析 / 大区间预约导出：按日期范围过滤并覆盖聚合所需列\n+    \"CREATE INDEX IF NOT EXISTS ix_reservations_date_analytics ON reservations(date, seat_id, status, start_slot, end_slot, checked_in_at)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_reservations_status_checkin_deadline ON reservations(status, checkin_deadline)\",\n+    # GET /api/seats 占用查询：WHERE date=? AND slot>=? AND slot<?\n+    \"CREATE INDEX IF NOT EXISTS ix_slots_date_slot_seat ON reservation_slots(date, slot, seat_id)\",\n+    # 未释放封禁：座位视图时间窗查询与 sweep 到期封禁查询\n+    \"CREATE INDEX IF NOT EXISTS ix_seat_blocks_active_window ON seat_blocks(start_at, end_at) WHERE released_at IS NULL\",\n+    \"CREATE INDEX IF NOT EXISTS ix_seat_blocks_active_end ON seat_blocks(end_at) WHERE released_at IS NULL\",\n+    # 候补：sweep 到期通知与按目标日期统计/导出\n+    \"CREATE INDEX IF NOT EXISTS ix_waitlist_status_deadline ON waitlist(status, confirm_deadline)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_waitlist_date_status ON waitlist(date, status, seat_id)\",\n+    # 运营分析 / 导出：按创建或发生时间范围过滤与排序\n+    \"CREATE INDEX IF NOT EXISTS ix_violations_occurred ON violations(occurred_at, type, reservation_id)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_reviews_created ON reviews(created_at, seat_id, rating)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_complaints_created ON complaints(created_at, id)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_blacklist_created ON blacklist(created_at, id)\",\n+    \"CREATE INDEX IF NOT EXISTS ix_credit_created ON credit_logs(created_at, id)\",\n+)\n+\n+\n MIGRATIONS: tuple[Migration, ...] = (\n     Migration(1, \"initial_schema\", _V1),\n     Migration(2, \"seat_block_lifecycle\", _V2),\n     Migration(4, \"resource_constraints\", _V4),\n     Migration(5, \"app_secrets\", _V5),\n+    Migration(6, \"performance_indexes\", _V6),\n )\n \n # 公共底座预留版本号（只增不减，后续迁移直接使用，不得复用）。\n-# v3：共享层审计表/审计字段扩展；v4：B 模块资源/预约约束迁移；v5：运行期密钥表。\n-LATEST_MIGRATION_VERSION = 5\n+# v3：共享层审计表/审计字段扩展；v4：B 模块资源/预约约束迁移；v5：运行期密钥表；\n+# v6：并发性能优化索引（仅新增索引）。\n+LATEST_MIGRATION_VERSION = 6\n AUDIT_MIGRATION_VERSION = 3\n RESOURCE_MIGRATION_VERSION = 4\n"
+      },
+      "dataset": {
+        "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g3\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\generate_dataset.py --seed 20261216 --meta-path C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g3\\dataset.json",
+        "meta_path": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g3\\dataset.json",
+        "db_temp_path": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_929t81ce\\benchmark_base.db",
+        "counts": {
+          "users": 5026,
+          "rooms": 20,
+          "seats": 1000,
+          "reservations": 50000,
+          "reservation_slots": 8000,
+          "violations": 1500,
+          "credit_logs": 3000,
+          "waitlist": 2000,
+          "complaints": 600,
+          "reviews": 4000,
+          "audit_logs": 10000,
+          "sessions": 5020,
+          "system_params": 34,
+          "sequences": 132,
+          "schema_migrations": 5
+        },
+        "allocation": {
+          "historical_days": 120,
+          "historical_reservations": 46000,
+          "today_active": 1000,
+          "checkin_pending": 300,
+          "due_pending": 20,
+          "future_pending": 2680
+        },
+        "schema_version": 6
+      },
+      "steps": [
+        {
+          "name": "scenario_b_20",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g3\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_b_scattered_writes.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_929t81ce\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g3\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g3\\scenario_b_20 --variants 20 --rounds 3",
+          "started_at": "2026-12-19T10:41:56",
+          "duration_seconds": 21.517,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 1, \"requests\": 340, \"request_tps\": 74.652, \"p50_ms\": 75.153, \"p95_ms\": 912.483, \"p99_ms\": 2543.051, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 2, \"requests\": 340, \"request_tps\": 75.473, \"p50_ms\": 64.683, \"p95_ms\": 361.984, \"p99_ms\": 3020.477, \"5xx\": 0}\n{\"scenario\": \"B\", \"concurrency\": 20, \"round\": 3, \"requests\": 340, \"request_tps\": 73.235, \"p50_ms\": 62.863, \"p95_ms\": 585.15, \"p99_ms\": 3217.368, \"5xx\": 0}\n{\"scenario\": \"B_done\", \"medians\": [{\"scenario\": \"B_scattered_writes\", \"concurrency\": 20, \"rounds\": 3, \"requests_median\": 340.0, \"request_tps_median\": 74.652, \"ops_tps_median\": 43.913, \"p50_ms_median\": 64.683, \"p95_ms_median\": 585.15, \"p99_ms_median\": 3020.477, \"max_ms_median\": 3658.902, \"http_5xx_median\": 0.0, \"success_rate_all_requests_median\": 1.0}]}\n",
+          "stderr_tail": ""
+        },
+        {
+          "name": "scenario_d_90",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g3\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_d_analytics.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_929t81ce\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g3\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g3\\scenario_d_90 --concurrencies 5,15 --windows 90 --rounds 3 --analytics-cache-ttl 0",
+          "started_at": "2026-12-19T10:42:17",
+          "duration_seconds": 75.619,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 1, \"requests\": 30, \"qps\": 6.662, \"p50_ms\": 695.984, \"p95_ms\": 986.357, \"p99_ms\": 989.755, \"max_ms\": 989.755, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 2, \"requests\": 30, \"qps\": 6.856, \"p50_ms\": 659.561, \"p95_ms\": 991.93, \"p99_ms\": 994.288, \"max_ms\": 994.288, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 5, \"window\": 90, \"round\": 3, \"requests\": 30, \"qps\": 6.79, \"p50_ms\": 683.261, \"p95_ms\": 972.213, \"p99_ms\": 972.99, \"max_ms\": 972.99, \"status\": {\"200\": 30}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 1, \"requests\": 90, \"qps\": 6.31, \"p50_ms\": 2241.945, \"p95_ms\": 2883.438, \"p99_ms\": 2908.326, \"max_ms\": 2908.326, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 2, \"requests\": 90, \"qps\": 6.161, \"p50_ms\": 2445.413, \"p95_ms\": 2920.767, \"p99_ms\": 2933.349, \"max_ms\": 2933.349, \"status\": {\"200\": 90}}\n{\"scenario\": \"D\", \"concurrency\": 15, \"window\": 90, \"round\": 3, \"requests\": 90, \"qps\": 5.953, \"p50_ms\": 2403.954, \"p95_ms\": 3042.721, \"p99_ms\": 3062.567, \"max_ms\": 3062.567, \"status\": {\"200\": 90}}\n{\"scenario\": \"D_done\", \"medians\": [{\"scenario\": \"D_analytics_reads\", \"concurrency\": 5, \"window_days\": 90, \"rounds\": 3, \"requests_median\": 30.0, \"qps_median\": 6.79, \"p50_ms_median\": 683.261, \"p95_ms_median\": 986.357, \"p99_ms_median\": 989.755, \"max_ms_median\": 989.755, \"http_5xx_median\": 0.0}, {\"scenario\": \"D_analytics_reads\", \"concurrency\": 15, \"window_days\": 90, \"rounds\": 3, \"requests_median\": 90.0, \"qps_median\": 6.161, \"p50_ms_median\": 2403.954, \"p95_ms_median\": 2920.767, \"p99_ms_median\": 2933.349, \"max_ms_median\": 2933.349, \"http_5xx_median\": 0.0}]}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "server_log_stats": {
+        "files": 11,
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "notes": [
+        "G3 = 基线 a0595bd + 仅 storage/migrations.py Migration 6（12 索引 + LATEST_MIGRATION_VERSION=6）",
+        "其余代码保持基线，无分析缓存；D 场景天然为冷缓存（显式 TTL=0 环境变量在基线被忽略）"
+      ],
+      "results_dir": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g3"
+    },
+    "g4": {
+      "worktree": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g4",
+      "head_commit": "4355e9374fbb0679186aa6ca7c5fff1d1c0c79f2",
+      "changes": {
+        "files": [
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/routes/admin_routes.py\"",
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/cli.py\"",
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/domain/engine.py\"",
+          "\"\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/scheduler.py\""
+        ],
+        "diff": "diff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/routes/admin_routes.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/routes/admin_routes.py\"\nindex e008b61..035aa47 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/routes/admin_routes.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/api/routes/admin_routes.py\"\n@@ -608,132 +608,52 @@ def _csv_safe(value):\n     return cleaned\n \n \n-def _fetch_export_rows(\n-    ctx: AppContext,\n-    actor: Actor,\n-    kind: str,\n-    date_from: date | None,\n-    date_to: date | None,\n-    now: datetime,\n-) -> tuple[list[str], list[list[object]]]:\n-    \"\"\"只读事务内完成权限校验、日期校验与取数；事务随 with 结束立即释放。\"\"\"\n-    with ctx.engine(write=False) as engine:\n-        return engine.export_rows(\n-            actor,\n-            kind,\n-            date_from=date_from,\n-            date_to=date_to,\n-            audit=False,\n-            now=now,\n-        )\n-\n-\n-def _serialize_csv_payload(headers: list[str], rows: list[list[object]]) -> bytes:\n-    \"\"\"事务外完成 CSV 清洗与字节序列化，避免占用 SQLite 写锁。\"\"\"\n-    buffer = io.StringIO()\n-    writer = csv.writer(buffer, lineterminator=\"\\r\\n\")\n-    writer.writerow([_csv_safe(cell) for cell in headers])\n-    writer.writerows([[_csv_safe(cell) for cell in row] for row in rows])\n-    return (\"\\ufeff\" + buffer.getvalue()).encode(\"utf-8\")\n-\n-\n-async def _write_export_audit(\n-    ctx: AppContext,\n-    actor: Actor,\n-    kind: str,\n-    date_from: date | None,\n-    date_to: date | None,\n-    *,\n-    result: str,\n-    details: dict[str, object],\n-    now: datetime,\n-    ip: str,\n-) -> float:\n-    \"\"\"极短 BEGIN IMMEDIATE 写事务记录成功/拒绝审计，并返回持锁耗时。\"\"\"\n-    payload = {\n-        \"kind\": kind,\n-        \"date_from\": date_from.isoformat() if date_from else None,\n-        \"date_to\": date_to.isoformat() if date_to else None,\n-        **details,\n-    }\n-\n-    def _write() -> float:\n-        before = ctx.db.metrics_snapshot()\n-        with ctx.engine(write=True) as engine:\n-            engine.audit_event(\n-                actor,\n-                \"export_csv\",\n-                \"export\",\n-                kind,\n-                result=result,\n-                details=payload,\n-                now=now,\n-                ip=ip,\n-            )\n-        after = ctx.db.metrics_snapshot()\n-        hold_ms = round(\n-            float(after[\"hold_total_ms\"]) - float(before[\"hold_total_ms\"]), 3\n-        )\n-        logger.info(\n-            \"export_csv audit kind=%s result=%s write_lock_ms=%s\",\n-            kind,\n-            result,\n-            hold_ms,\n-        )\n-        return hold_ms\n-\n-    async with ctx.write_gate.hold():\n-        return await anyio.to_thread.run_sync(_write)\n-\n-\n @router.get(\"/admin/export/{kind}.csv\", summary=\"CSV 导出\")\n-async def export_csv(\n+def export_csv(\n     kind: str,\n     request: Request,\n     date_from: date | None = None,\n     date_to: date | None = None,\n     actor: Actor = Depends(get_actor),\n-    ctx: AppContext = Depends(get_context),\n+    engine: DomainEngine = Depends(write_engine),\n ) -> Response:\n     now = datetime.now()\n-    ip = client_ip(request)\n     try:\n-        headers, rows = await anyio.to_thread.run_sync(\n-            _fetch_export_rows, ctx, actor, kind, date_from, date_to, now\n+        headers, rows = engine.export_rows(\n+            actor,\n+            kind,\n+            date_from=date_from,\n+            date_to=date_to,\n+            audit=True,\n+            now=now,\n         )\n     except AppError as exc:\n-        # 拒绝也必须留痕；读事务已结束，拒绝审计在独立短写事务中提交。\n-        await _write_export_audit(\n-            ctx,\n+        # 拒绝也必须留痕；捕获后正常返回，使 write_engine 提交该审计记录。\n+        engine.audit_event(\n             actor,\n+            \"export_csv\",\n+            \"export\",\n             kind,\n-            date_from,\n-            date_to,\n             result=\"denied\",\n             details={\n+                \"kind\": kind,\n+                \"date_from\": date_from.isoformat() if date_from else None,\n+                \"date_to\": date_to.isoformat() if date_to else None,\n                 \"error\": exc.code,\n                 \"status\": exc.status_code,\n             },\n             now=now,\n-            ip=ip,\n+            ip=client_ip(request),\n         )\n         return JSONResponse(exc.to_payload(), status_code=exc.status_code)\n-\n-    payload = await anyio.to_thread.run_sync(_serialize_csv_payload, headers, rows)\n-    await _write_export_audit(\n-        ctx,\n-        actor,\n-        kind,\n-        date_from,\n-        date_to,\n-        result=\"success\",\n-        details={\"rows\": len(rows)},\n-        now=now,\n-        ip=ip,\n-    )\n+    buffer = io.StringIO()\n+    writer = csv.writer(buffer, lineterminator=\"\\r\\n\")\n+    writer.writerow([_csv_safe(cell) for cell in headers])\n+    writer.writerows([[_csv_safe(cell) for cell in row] for row in rows])\n+    payload = \"\\ufeff\" + buffer.getvalue()\n     filename = f\"{kind}-{now:%Y%m%d-%H%M}.csv\"\n     return Response(\n-        content=payload,\n+        content=payload.encode(\"utf-8\"),\n         media_type=\"text/csv; charset=utf-8\",\n         headers={\n             \"Content-Disposition\": f'attachment; filename=\"{kind}.csv\"; filename*=UTF-8\\'\\'{filename}'\ndiff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/cli.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/cli.py\"\nindex c42c0a4..6737650 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/cli.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/cli.py\"\n@@ -84,11 +84,10 @@ def cmd_serve(args: argparse.Namespace) -> int:\n \n \n def cmd_sweep(args: argparse.Namespace) -> int:\n-    from .domain.engine import run_timeout_sweep_batched\n-\n     ctx = _ctx(args)\n     now = parse_datetime(args.at) if args.at else datetime.now()\n-    summary = run_timeout_sweep_batched(ctx.db, now, batch_size=50)\n+    with ctx.engine(write=True) as engine:\n+        summary = engine.run_timeout_sweep(now)\n     print(json.dumps(summary, ensure_ascii=False))\n     return 0\n \ndiff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/domain/engine.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/domain/engine.py\"\nindex 69ab4b8..a3ad459 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/domain/engine.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/domain/engine.py\"\n@@ -1950,11 +1950,10 @@ class DomainEngine:\n         # M-04：先处理“资源已不可用”的预约，再判 no_show。房间关闭/座位停用\n         # 后用户即使想签到也无法履约，不能按未签到扣信用；统一 cancelled +\n         # resource_unavailable，重复扫描不再处理。\n-        lookup = self.repo.sweep_lookup()\n         for reservation in self.repo.list_active_reservations():\n             if reservation.status not in OCCUPYING_STATUSES:\n                 continue\n-            resource_error = self._resource_unavailable_error(reservation, lookup=lookup)\n+            resource_error = self._resource_unavailable_error(reservation)\n             if resource_error is None:\n                 continue\n             if self._cancel_resource_unavailable(\n@@ -1966,7 +1965,7 @@ class DomainEngine:\n             if reservation.status != ReservationStatus.PENDING.value:\n                 continue\n             # 防御性复核：同一事务内资源状态被并发改写时，仍不得误判 no_show。\n-            if self._resource_unavailable_error(reservation, lookup=lookup) is not None:\n+            if self._resource_unavailable_error(reservation) is not None:\n                 continue\n             self._record_violation(\n                 reservation,\n@@ -2031,7 +2030,44 @@ class DomainEngine:\n         # 封禁到期：关闭记录，并且只在“维护状态由封禁流程设置”时才恢复座位。\n         # 手工维护、停用（disabled）座位一律保持原状态，避免误恢复。\n         expired_blocks = self.repo.expire_seat_blocks(now)\n-        self._apply_expired_seat_blocks(expired_blocks, now)\n+        restored_seats: set[str] = set()\n+        for block in expired_blocks:\n+            if block.seat_id in restored_seats:\n+                continue\n+            restored_seats.add(block.seat_id)\n+            seat = self.repo.get_seat(block.seat_id)\n+            if seat is None:  # pragma: no cover - 外键保证存在\n+                continue\n+            remaining = self.repo.active_seat_blocks(seat.id)\n+            target_status, target_marker = resource_rules.seat_state_after_blocks_closed(\n+                seat, remaining\n+            )\n+            if (target_status, target_marker) == (\n+                seat.admin_status,\n+                seat.maintenance_by_block,\n+            ):\n+                continue\n+            before = {\n+                \"seat_status\": seat.admin_status,\n+                \"maintenance_by_block\": seat.maintenance_by_block,\n+            }\n+            seat.admin_status, seat.maintenance_by_block = target_status, target_marker\n+            self.repo.save_seat(seat)\n+            self._audit(\n+                None,\n+                \"seat_block_expired\",\n+                \"seat\",\n+                seat.id,\n+                before=before,\n+                after={\n+                    \"seat_status\": seat.admin_status,\n+                    \"maintenance_by_block\": seat.maintenance_by_block,\n+                    \"expired_blocks\": [\n+                        item.id for item in expired_blocks if item.seat_id == seat.id\n+                    ],\n+                },\n+                now=now,\n+            )\n         summary[\"seat_blocks_expired\"] = len(expired_blocks)\n \n         summary[\"reminders\"] = self.send_reminders(now)\ndiff --git \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/scheduler.py\" \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/scheduler.py\"\nindex 80cb0ac..ea4ffa5 100644\n--- \"a/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/scheduler.py\"\n+++ \"b/\\346\\231\\272\\346\\205\\247\\350\\207\\252\\344\\271\\240\\345\\256\\244\\351\\242\\204\\347\\272\\246\\347\\256\\241\\347\\220\\206\\347\\263\\273\\347\\273\\237/seat_reservation/src/seat_reservation/service/scheduler.py\"\n@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING, Any\n \n from ..logging_setup import get_logger, job_var\n \n-from ..domain.engine import run_timeout_sweep_batched\n-\n if TYPE_CHECKING:  # pragma: no cover\n     from .container import AppContext\n \n@@ -22,12 +20,9 @@ logger = get_logger(__name__)\n \n \n class Scheduler:\n-    def __init__(\n-        self, context: \"AppContext\", interval_seconds: int = 60, *, batch_size: int = 50\n-    ) -> None:\n+    def __init__(self, context: \"AppContext\", interval_seconds: int = 60) -> None:\n         self.context = context\n         self.interval = max(10, interval_seconds)\n-        self.batch_size = max(1, int(batch_size))\n         self._stop = threading.Event()\n         self._thread: threading.Thread | None = None\n         self._lock = threading.Lock()\n@@ -67,13 +62,8 @@ class Scheduler:\n         now = now or datetime.now()\n         job_var.set(\"sweep\")\n         try:\n-            # 分批短写事务扫描，避免整轮扫描长时间占用 BEGIN IMMEDIATE 写锁。\n-            summary = run_timeout_sweep_batched(\n-                self.context.db, now, batch_size=self.batch_size\n-            )\n-            cache = getattr(self.context, \"analytics_cache\", None)\n-            if cache is not None:\n-                cache.clear()\n+            with self.context.engine(write=True) as engine:\n+                summary = engine.run_timeout_sweep(now)\n         finally:\n             job_var.set(\"-\")\n         with self._lock:\n"
+      },
+      "dataset": {
+        "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g4\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\generate_dataset.py --seed 20261216 --meta-path C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g4\\dataset.json",
+        "meta_path": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g4\\dataset.json",
+        "db_temp_path": "C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_mbtuby6p\\benchmark_base.db",
+        "counts": {
+          "users": 5026,
+          "rooms": 20,
+          "seats": 1000,
+          "reservations": 50000,
+          "reservation_slots": 8000,
+          "violations": 1500,
+          "credit_logs": 3000,
+          "waitlist": 2000,
+          "complaints": 600,
+          "reviews": 4000,
+          "audit_logs": 10000,
+          "sessions": 5020,
+          "system_params": 34,
+          "sequences": 132,
+          "schema_migrations": 5
+        },
+        "allocation": {
+          "historical_days": 120,
+          "historical_reservations": 46000,
+          "today_active": 1000,
+          "checkin_pending": 300,
+          "due_pending": 20,
+          "future_pending": 2680
+        },
+        "schema_version": 6
+      },
+      "steps": [
+        {
+          "name": "scenario_c_50",
+          "command": "C:\\Users\\Duck\\anaconda3\\envs\\seat\\python.exe C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_wt\\g4\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\scenario_c_mixed.py --base-db C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_perf_bench_mbtuby6p\\benchmark_base.db --meta C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\benchmarks\\results\\ablation\\g4\\dataset.json --work-dir C:\\Users\\Duck\\AppData\\Local\\Temp\\seat_ablation_runs\\g4\\scenario_c_50 --rounds 3",
+          "started_at": "2026-12-19T10:43:42",
+          "duration_seconds": 49.656,
+          "returncode": 0,
+          "stdout_tail": "{\"scenario\": \"C\", \"round\": 1, \"requests\": 1053, \"tps\": 85.865, \"p50_ms\": 240.336, \"p95_ms\": 2250.738, \"p99_ms\": 2800.133, \"max_ms\": 3050.52, \"5xx\": 0, \"sweep_ms\": 1419.865, \"export_ms\": 2713.217, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 2, \"requests\": 1079, \"tps\": 88.03, \"p50_ms\": 250.798, \"p95_ms\": 1927.312, \"p99_ms\": 2470.091, \"max_ms\": 2716.498, \"5xx\": 0, \"sweep_ms\": 1788.924, \"export_ms\": 2463.149, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C\", \"round\": 3, \"requests\": 1004, \"tps\": 81.973, \"p50_ms\": 271.075, \"p95_ms\": 2202.227, \"p99_ms\": 2950.959, \"max_ms\": 3126.621, \"5xx\": 0, \"sweep_ms\": 1277.644, \"export_ms\": 2845.681, \"export_rows\": 10000, \"export_status\": 200}\n{\"scenario\": \"C_done\", \"medians\": {\"scenario\": \"C_mixed_interference\", \"concurrency\": 50, \"rounds\": 3, \"requests_median\": 1053.0, \"request_tps_median\": 85.865, \"read_tps_median\": 60.342, \"write_tps_median\": 25.523, \"read_ratio_median\": 0.7028, \"write_ratio_median\": 0.2972, \"p50_ms_median\": 250.798, \"p95_ms_median\": 2202.227, \"p99_ms_median\": 2800.133, \"max_ms_median\": 3050.52, \"http_5xx_median\": 0.0, \"sweep_duration_ms_median\": 1419.865, \"export_latency_ms_median\": 2713.217, \"export_rows_median\": 10000.0}}\n",
+          "stderr_tail": ""
+        }
+      ],
+      "server_log_stats": {
+        "files": 4,
+        "database_is_locked_log_lines": 0,
+        "storage_unavailable_log_lines": 0
+      },
+      "notes": [
+        "G4 = 优化提交 4355e93，仅将 export_csv 退回基线 write_engine 单写事务实现，并将 run_timeout_sweep（engine.py / cli.py / scheduler.py）退回基线单事务 N+1 实现",
+        "保留异步写门闸、v6 索引、分析 SQL/缓存、auth 与退避埋点",
+        "G3 基准测试脚本无额外兼容适配；仅复用 current main 的 benchmarks/*.py 副本"
+      ],
+      "results_dir": "C:\\Users\\Duck\\Downloads\\seat_reservations_pr\\智慧自习室预约管理系统\\seat_reservation\\benchmarks\\results\\ablation\\g4"
+    }
+  },
+  "finished_at": "2026-12-19T10:44:32",
+  "relocation_note": "压测输出最初落盘至仓库根 benchmarks/results/ablation，随后整体移动至应用子目录 智慧自习室预约管理系统/seat_reservation/benchmarks/results/ablation；steps[].command 保留执行时的精确命令文本，meta_path 更新为最终位置。"
+}

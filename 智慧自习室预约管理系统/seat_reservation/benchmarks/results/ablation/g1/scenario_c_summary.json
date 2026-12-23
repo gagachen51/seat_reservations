@@ -1,0 +1,21 @@
+{
+  "medians": {
+    "scenario": "C_mixed_interference",
+    "concurrency": 50,
+    "rounds": 3,
+    "requests_median": 1035.0,
+    "request_tps_median": 82.613,
+    "read_tps_median": 57.869,
+    "write_tps_median": 24.744,
+    "read_ratio_median": 0.7005,
+    "write_ratio_median": 0.2995,
+    "p50_ms_median": 88.453,
+    "p95_ms_median": 2249.335,
+    "p99_ms_median": 2983.177,
+    "max_ms_median": 3086.936,
+    "http_5xx_median": 0.0,
+    "sweep_duration_ms_median": 1097.136,
+    "export_latency_ms_median": 2836.061,
+    "export_rows_median": 10000.0
+  }
+}
